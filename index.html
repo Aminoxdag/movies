@@ -196,6 +196,14 @@ img { -webkit-user-drag: none; }
       </div>
     </div>
     <div id="collectionGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 sm:gap-6"></div>
+    <div id="tpSearchWrap" class="hidden">
+      <div class="mt-16 mb-6 flex items-center gap-4">
+        <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight">🔞 +18</h3>
+        <div class="flex-1 h-px bg-white/10"></div>
+      </div>
+      <p id="tpSearchStatus" class="text-sm text-gray-400 mb-4"></p>
+      <div id="tpSearchGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 sm:gap-6"></div>
+    </div>
     <div class="mt-14 flex justify-center">
       <button id="loadMoreBtn" onclick="loadMoreCollection()" class="px-8 py-3.5 rounded-2xl bg-white/[0.06] hover:bg-emerald-500 hover:text-black text-white font-bold text-sm border border-white/15 hover:border-emerald-400 transition-all shadow-xl">
         <span data-i18n="load_more">Load More Titles</span>
@@ -474,7 +482,33 @@ function updateCollectionHeader() {
   });
 }
 
+let tpSearchToken = 0;
+async function searchTpdb(q) {
+  const token = ++tpSearchToken;
+  const wrap = document.getElementById('tpSearchWrap');
+  const grid = document.getElementById('tpSearchGrid');
+  const status = document.getElementById('tpSearchStatus');
+  wrap.classList.remove('hidden');
+  grid.innerHTML = '';
+  status.textContent = isAr() ? 'جارٍ البحث في +18…' : 'Searching 18+…';
+  try {
+    const d = await tpdb('/scenes', { q, per_page: 48, page: 1 });
+    if (token !== tpSearchToken) return;
+    const studioNames = new Set(TPDB_STUDIOS.map(tpNorm));
+    const studioIds = new Set(Object.values(tp.ids).map(String));
+    const items = (d.data || []).filter(x => x.site && (studioIds.has(String(x.site.id)) || studioNames.has(tpNorm(x.site.name))));
+    if (!items.length) { wrap.classList.add('hidden'); return; }
+    status.textContent = '';
+    grid.innerHTML = items.map(x => tpCard(x, true)).join('');
+  } catch (e) {
+    if (token !== tpSearchToken) return;
+    status.innerHTML = esc(isAr() ? 'تعذر البحث في +18' : 'Could not search 18+')
+      + ` <button onclick="searchTpdb(state.col.query)" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">↻ ${isAr() ? 'إعادة المحاولة' : 'Retry'}</button>`;
+  }
+}
+
 async function openCollection(key, titleEn, titleAr) {
+  document.getElementById('tpSearchWrap').classList.add('hidden');
   const filter = key === 'trending_movies' ? 'movie' : key === 'trending_tv' ? 'tv' : 'all';
   Object.assign(state.col, { key, titleEn, titleAr, filter, page: 1, items: [] });
   document.getElementById('searchInput').value = '';
@@ -487,6 +521,8 @@ async function openCollection(key, titleEn, titleAr) {
 
 async function filterCollectionMedia(f) {
   state.col.filter = f;
+  if (state.col.key === 'search')
+    document.getElementById('tpSearchWrap').classList.toggle('hidden', f === 'tv');
   updateCollectionHeader();
   await fetchCollectionPage(1, true);
 }
@@ -768,7 +804,8 @@ document.getElementById('searchInput').addEventListener('input', e => {
     setNavActive(null);
     updateCollectionHeader();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    await fetchCollectionPage(1, true);
+    fetchCollectionPage(1, true);
+    searchTpdb(q);
   }, 450);
 });
 
