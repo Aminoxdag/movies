@@ -527,7 +527,11 @@ async function tpdbLoad(reset) {
   if (reset) { tp.items = []; document.getElementById('tpdbGrid').innerHTML = ''; }
   more.classList.add('hidden');
   status.textContent = isAr() ? 'جارٍ التحميل…' : 'Loading…';
-  const names = tp.studio === 'all' ? TPDB_STUDIOS : [tp.studio];
+  // With-link filter: links only exist for BLACKED/BLACKEDraw, so in "all" view
+  // query just those two instead of bursting every studio page by page.
+  const names = tp.studio === 'all'
+    ? (tp.linkOnly ? ['Blacked', 'Blacked Raw'] : TPDB_STUDIOS)
+    : [tp.studio];
   let cur = page, fresh = [], failed = null, hasMore = false;
   for (let attempt = 0; attempt < (tp.linkOnly ? 10 : 1); attempt++) {
     const results = await Promise.allSettled(names.map(n => tpStudioPage(n, cur)));
