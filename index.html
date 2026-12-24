@@ -80,6 +80,11 @@ img { -webkit-user-drag: none; }
   .cue-bounce { animation:none; }
   html { scroll-behavior:auto; }
 }
+@media (max-width:640px){
+  #navbar .grid{grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem}
+  #navbar [data-nav="home"],#langToggleBtn{padding:.55rem .65rem;font-size:11px;white-space:nowrap}
+  #searchInput{font-size:12px}
+}
 </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
@@ -501,6 +506,11 @@ const tpUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const tpImg = x => tpUrl(x.background?.large || x.background?.full || x.poster || x.image || x.posters?.large);
 
 async function tpdb(path, params) {
+  const cacheKey = 'tpdb:' + path + '?' + new URLSearchParams(params);
+  try {
+    const hit = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+    if (hit && Date.now() - hit.t < 30 * 60 * 1000) return hit.d;
+  } catch (e) {}
   let lastErr;
   for (let i = 0; i < 3; i++) {
     try {
@@ -508,10 +518,12 @@ async function tpdb(path, params) {
         headers: { Authorization: `Bearer ${TPDB_TOKEN}`, Accept: 'application/json' }
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
+      const d = await res.json();
+      try { sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+      return d;
     } catch (e) {
       lastErr = e;
-      if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1)));
+      if (i < 2) await new Promise(r => setTimeout(r, 1200 * (i + 1)));
     }
   }
   throw lastErr;
@@ -550,7 +562,11 @@ async function tpdbLoad(reset) {
     : [tp.studio];
   let cur = page, fresh = [], failed = null, hasMore = false;
   for (let attempt = 0; attempt < (tp.linkOnly ? 10 : 1); attempt++) {
-    const results = await Promise.allSettled(names.map(n => tpStudioPage(n, cur)));
+    const results = [];
+    for (let s = 0; s < names.length; s += 3) {
+      results.push(...await Promise.allSettled(names.slice(s, s + 3).map(n => tpStudioPage(n, cur))));
+      if (token !== tp.token) return;
+    }
     if (token !== tp.token) return;
     const ok = results.filter(r => r.status === 'fulfilled').map(r => r.value);
     failed = results.find(r => r.status === 'rejected') || failed;
@@ -563,7 +579,8 @@ async function tpdbLoad(reset) {
     cur++;
   }
   if (!fresh.length && failed && !tp.items.length) {
-    status.textContent = (isAr() ? 'تعذر الاتصال بـ ThePornDB: ' : 'Could not reach ThePornDB: ') + failed.reason.message;
+    status.innerHTML = esc((isAr() ? 'تعذر الاتصال بـ ThePornDB: ' : 'Could not reach ThePornDB: ') + failed.reason.message)
+      + ` <button onclick="tpdbLoad(true)" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-extrabold">↻ ${isAr() ? 'إعادة المحاولة' : 'Retry'}</button>`;
     more.classList.toggle('hidden', reset);
     return;
   }
