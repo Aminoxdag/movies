@@ -291,6 +291,7 @@ img { -webkit-user-drag: none; }
   </div>
 </div>
 
+<script src="links.js"></script>
 <script>
 /* ===================== CONFIG & STATE ===================== */
 const TMDB_API_KEY = "cd3b6423942bf33152a794b67db18bbb";
@@ -559,10 +560,11 @@ const tpPoster = x => tpUrl(x.posters?.large || x.poster || x.image || x.backgro
 function tpCard(x, grid = false) {
   tpStore[x.id] = x;
   const size = grid ? 'w-full' : 'shrink-0 w-36 sm:w-44 md:w-48';
+  const hasPlay = typeof FILEDITCH !== 'undefined' && FILEDITCH[x.id];
   return `<div onclick="tpdbOpen('${esc(x.id)}')" title="${esc(x.title)}"
-      class="clean-poster-card ${size} rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer">
+      class="clean-poster-card relative ${size} rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer">
       <img src="${esc(tpPoster(x))}" alt="${esc(x.title)}" loading="lazy" draggable="false" referrerpolicy="no-referrer" class="w-full aspect-[2/3] object-cover block"
-           onerror="this.onerror=null;this.src='${NO_POSTER}'" /></div>`;
+           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold">▶ تشغيل هنا</span>' : ''}</div>`;
 }
 
 let tpRowsToken = 0;
@@ -612,9 +614,32 @@ function openTpdb(studio = 'all') {
 
 function tpMode(on) {
   document.getElementById('serverButtonsRow').parentElement.parentElement.classList.toggle('hidden', on);
+  if (!on && typeof renderServerButtons === 'function') renderServerButtons();
   document.getElementById('playerIframe').classList.toggle('hidden', on);
   const old = document.getElementById('tpVideo');
   if (old) { old.pause(); old.remove(); }
+}
+
+function tpPlayHere(id) {
+  const url = (typeof FILEDITCH !== 'undefined' && FILEDITCH[id]) || '';
+  if (!url) return;
+  const old = document.getElementById('tpVideo');
+  const embed = url.replace('https://fileditchvids.st/', 'https://embedditch.st/');
+  const frame = document.createElement('iframe');
+  frame.id = 'tpVideo';
+  frame.src = embed;
+  frame.title = 'Fileditch player';
+  frame.setAttribute('allowfullscreen', '');
+  frame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture');
+  frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
+  if (old) old.replaceWith(frame);
+  document.querySelectorAll('[data-tpbtn]').forEach(b => {
+    const on = b.dataset.tpbtn === 'play';
+    b.className = 'shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all ' + (on
+      ? 'font-extrabold bg-emerald-500 text-black shadow-md shadow-emerald-500/25'
+      : 'font-bold bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/10');
+  });
 }
 
 function tpdbOpen(id) {
@@ -627,6 +652,17 @@ function tpdbOpen(id) {
   const frame = document.getElementById('playerIframe');
   frame.onload = null; frame.src = 'about:blank';
   tpMode(true);
+  const fdUrl = (typeof FILEDITCH !== 'undefined' && FILEDITCH[x.id]) || '';
+  const fsCode = (typeof FILESTER !== 'undefined' && FILESTER[x.id]) || '';
+  if (fdUrl || fsCode) {
+    const bar = document.getElementById('serverButtonsRow');
+    bar.parentElement.parentElement.classList.remove('hidden');
+    const pill = 'shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-bold bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/10';
+    bar.innerHTML =
+      (fdUrl ? `<button data-tpbtn="play" onclick="tpPlayHere('${esc(x.id)}')" class="shrink-0 px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-black shadow-md shadow-emerald-500/25">▶ ${isAr() ? 'تشغيل هنا' : 'Play here'} · Fileditch</button>` : '')
+      + (fsCode ? `<a data-tpbtn="filester" href="https://filester.me/d/${esc(fsCode)}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester ↗</a>` : '')
+      + (fdUrl ? `<a data-tpbtn="fileditch" href="${esc(fdUrl)}" target="_blank" rel="noopener noreferrer" class="${pill}">Fileditch ↗</a>` : '');
+  }
   const trailer = tpUrl(x.trailer), link = tpUrl(x.url);
   const bg = tpImg(x) || NO_POSTER;
   frame.parentElement.insertAdjacentHTML('beforeend', trailer
@@ -1002,6 +1038,8 @@ function closePlayer() {
   clearTimeout(serverWatchdogTimer);
   const iframe = document.getElementById('playerIframe');
   if (iframe) { iframe.onload = null; iframe.src = 'about:blank'; }
+  const tpv = document.getElementById('tpVideo');
+  if (tpv) { if (tpv.pause) tpv.pause(); tpv.remove(); }
   if (state.currentView === 'player') switchView(state.previousView || 'home');
 }
 
