@@ -1,2 +1,10 @@
-# movies
-Personal movie library interface powered by ThePornDB API. API key stays encrypted in the owner browser.
+# MOVIES
+
+مكتبة أفلام شخصية بواجهة داكنة: هيرو متبدّل، صفوف لكل استوديو، بحث في الأفلام والممثلات،
+صفحة تفاصيل مع العرض التشويقي والأداء والوسوم وأفلام مشابهة، ومفضلة محفوظة على الجهاز.
+
+البيانات من ThePornDB API بنفس استوديوهات موقع `test` الأحد عشر.
+مفتاح API لا يوجد في هذا المستودع أبدًا: يُدخله المالك مرة واحدة في المتصفح،
+فيُشفَّر بكلمة مرور (AES-GCM) ويبقى على جهازه فقط.
+
+Live: https://aminoxdag.github.io/movies/
