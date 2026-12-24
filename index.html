@@ -165,7 +165,11 @@ img { -webkit-user-drag: none; }
           <span data-i18n="drag_hint">Tip: Hold the mouse button and drag horizontally to glide through rows like a touchscreen.</span>
         </p>
         <div id="carouselsContainer" class="space-y-14"></div>
-        <div id="tpdbRows" class="space-y-14 mt-14"></div>
+        <div class="mt-20 mb-2 flex items-center gap-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">🔞 +18</h2>
+          <div class="flex-1 h-px bg-white/10"></div>
+        </div>
+        <div id="tpdbRows" class="space-y-14 mt-8"></div>
       </div>
     </div>
   </section>
@@ -761,7 +765,6 @@ const HOME_ROWS = [
 
 async function loadHomeView() {
   loadHero();
-  loadTpdbRows();
   const container = document.getElementById('carouselsContainer');
   container.innerHTML = HOME_ROWS.map(() => `<div class="skeleton h-64 rounded-2xl"></div>`).join('');
   const results = await Promise.all(HOME_ROWS.map(r =>
@@ -790,6 +793,7 @@ async function loadHomeView() {
   }).join('');
   observeReveals();
   applyScroll();
+  loadTpdbRows();
 }
 
 async function loadHero() {
