@@ -491,7 +491,10 @@ async function loadMoreCollection() { await fetchCollectionPage(state.col.page +
 const TPDB_TOKEN = 'zWohchFNlJu7RT3P0ZK7QICamO5qMl3VDAbhWgbk151953a4';
 const TPDB = 'https://api.theporndb.net';
 const TPDB_STUDIOS = ['Vixen','Blacked','Blacked Raw','Tushy','Tushy Raw','Deeper','Slayed','Milfy','Wifey','HussiePass','See Him Fuck'];
-const tp = { studio:'all', query:'', page:1, more:false, items:[], ids:{}, token:0, linkOnly:false };
+const tp = { studio:'all', query:'', page:1, more:false, items:[], token:0, linkOnly:false,
+  // Site IDs verified on the owner's test site; seeding avoids a /sites lookup per studio.
+  ids:{ 'Vixen':3372, 'Blacked':200, 'Blacked Raw':202, 'Tushy':3417, 'Tushy Raw':247,
+        'Deeper':3373, 'Slayed':6103, 'Milfy':20082, 'HussiePass':2370, 'See Him Fuck':3391 } };
 const tpHasLink = x => typeof FILEDITCH !== 'undefined' && !!(FILEDITCH[x.id] || (typeof FILESTER !== 'undefined' && FILESTER[x.id]));
 const tpNorm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g,'');
 const tpUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
@@ -528,7 +531,7 @@ async function tpStudioPage(name, page) {
   if (tp.query) params.q = tp.query;
   const d = await tpdb('/scenes', params);
   // حارس إضافي: لا يظهر أي شيء من خارج الاستوديو المطلوب
-  const items = (d.data || []).filter(x => x.site && (x.site.id === id || tpNorm(x.site.name) === tpNorm(name)));
+  const items = (d.data || []).filter(x => x.site && (String(x.site.id) === String(id) || tpNorm(x.site.name) === tpNorm(name)));
   return { items, more: page < (d.meta?.last_page || 1) };
 }
 
@@ -613,7 +616,7 @@ async function loadTpdbRows() {
       const id = await tpSiteId(name);
       if (id) {
         const d = await tpdb('/scenes', { site_id: id, per_page: 20 });
-        items = (d.data || []).filter(x => x.site && (x.site.id === id || tpNorm(x.site.name) === tpNorm(name)));
+        items = (d.data || []).filter(x => x.site && (String(x.site.id) === String(id) || tpNorm(x.site.name) === tpNorm(name)));
       }
     } catch (e) { console.error(name, e); }
     if (token !== tpRowsToken) return;
