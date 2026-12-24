@@ -82,6 +82,7 @@ img { -webkit-user-drag: none; }
 }
 @media (max-width:640px){
   #navbar .grid{grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem}
+  #navbar .grid>*{grid-column:auto !important;min-width:0}
   #navbar [data-nav="home"],#langToggleBtn{padding:.55rem .65rem;font-size:11px;white-space:nowrap}
   #searchInput{font-size:12px}
 }
@@ -492,11 +493,22 @@ async function searchTpdb(q) {
   grid.innerHTML = '';
   status.textContent = isAr() ? 'جارٍ البحث في +18…' : 'Searching 18+…';
   try {
-    const d = await tpdb('/scenes', { q, per_page: 48, page: 1 });
-    if (token !== tpSearchToken) return;
-    const studioNames = new Set(TPDB_STUDIOS.map(tpNorm));
-    const studioIds = new Set(Object.values(tp.ids).map(String));
-    const items = (d.data || []).filter(x => x.site && (studioIds.has(String(x.site.id)) || studioNames.has(tpNorm(x.site.name))));
+    // Per-studio search (like the test site): a global q search is slow and times out.
+    const names = TPDB_STUDIOS.slice();
+    const seen = new Set(), items = [];
+    for (let s = 0; s < names.length; s += 3) {
+      const rs = await Promise.allSettled(names.slice(s, s + 3).map(async n => {
+        const id = await tpSiteId(n);
+        if (!id) return [];
+        const d = await tpdb('/scenes', { q, site_id: id, per_page: 12, page: 1 });
+        return (d.data || []).filter(x => x.site && (String(x.site.id) === String(id) || tpNorm(x.site.name) === tpNorm(n)));
+      }));
+      if (token !== tpSearchToken) return;
+      rs.forEach(r => { if (r.status === 'fulfilled') r.value.forEach(x => {
+        if (!seen.has(x.id)) { seen.add(x.id); items.push(x); } }); });
+      if (items.length) { status.textContent = ''; grid.innerHTML = items.slice(0, 48).map(x => tpCard(x, true)).join(''); }
+    }
+    if (!items.length && token !== tpSearchToken) return;
     if (!items.length) { wrap.classList.add('hidden'); return; }
     status.textContent = '';
     grid.innerHTML = items.map(x => tpCard(x, true)).join('');
