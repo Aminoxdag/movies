@@ -168,15 +168,15 @@ video.trailer{width:100%;border-radius:16px;margin-top:16px;background:#000;aspe
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE='https://api.theporndb.net';
-/* Studio catalog carried over from the owner's test site (IDs verified there). */
+/* Vixen Media Group studios only (IDs verified on the owner's test site). */
 const STUDIOS=[
  {key:'vixen',name:'Vixen',id:'3372'},{key:'blacked',name:'BLACKED',id:'200'},
  {key:'blackedraw',name:'BLACKEDraw',id:'202'},{key:'tushy',name:'TUSHY',id:'3417'},
  {key:'tushyraw',name:'TUSHY Raw',id:'247'},{key:'deeper',name:'DEEPER',id:'3373'},
- {key:'slayed',name:'Slayed',id:'6103'},{key:'milfy',name:'Milfy',id:'20082'},
- {key:'tabooheat',name:'Taboo Heat',id:'6046'},{key:'hussiepass',name:'Hussiepass',id:'2370'},
- {key:'seehimfuck',name:'SeeHimFuck',id:'3391'}
+ {key:'slayed',name:'Slayed',id:'6103'},{key:'milfy',name:'Milfy',id:'20082'}
 ];
+const VMG_IDS=new Set(STUDIOS.map(s=>s.id));
+const isVMG=sc=>!!(sc&&sc.studio&&VMG_IDS.has(String(sc.studio.id)));
 let TOKEN='';
 const SC=new Map(), PF=new Map();
 let favs=[]; try{favs=JSON.parse(localStorage.getItem('movies-favs')||'[]')}catch(e){favs=[]}
@@ -216,10 +216,10 @@ const memCache=new Map();
 let active=0; const waiters=[];
 function acquire(){return new Promise(res=>{const go=()=>{if(active<3){active++;res()}else waiters.push(go)};go()})}
 function release(){active--;const n=waiters.shift();if(n)n()}
-function pcacheGet(url){try{const c=JSON.parse(localStorage.getItem('movies-cache')||'{}');return c[url]||null}catch(e){return null}}
-function pcacheSet(url,d){try{const c=JSON.parse(localStorage.getItem('movies-cache')||'{}');c[url]={t:Date.now(),d};
+function pcacheGet(url){try{const c=JSON.parse(localStorage.getItem('movies-cache-vmg-v1')||'{}');return c[url]||null}catch(e){return null}}
+function pcacheSet(url,d){try{const c=JSON.parse(localStorage.getItem('movies-cache-vmg-v1')||'{}');c[url]={t:Date.now(),d};
   const keys=Object.keys(c); if(keys.length>40)keys.slice(0,keys.length-40).forEach(k=>delete c[k]);
-  localStorage.setItem('movies-cache',JSON.stringify(c))}catch(e){}}
+  localStorage.setItem('movies-cache-vmg-v1',JSON.stringify(c))}catch(e){}}
 async function api(path,params={},tokenOverride){
   const qs=new URLSearchParams();
   for(const [k,v] of Object.entries(params)) if(v!==''&&v!=null) qs.set(k,v);
@@ -334,10 +334,17 @@ function setHero(i){
   const hm=$('#heroMute'); if(hm)hm.onclick=()=>{const v=$('#heroVid');v.muted=!v.muted;hm.textContent=v.muted?'🔇 تشغيل الصوت':'🔊 كتم الصوت'};
   clearInterval(heroTimer); heroTimer=setInterval(()=>setHero(heroIdx+1),7000);
 }
+async function latestVMG(per){
+  const picks=['vixen','blacked','deeper','slayed'].map(k=>STUDIOS.find(s=>s.key===k));
+  const rs=await Promise.allSettled(picks.map(st=>api('/scenes',{site_id:st.id,per_page:per,page:1})));
+  const seen=new Set(),out=[];
+  rs.forEach(r=>{if(r.status==='fulfilled')(r.value.data||[]).map(normScene).filter(isVMG).forEach(s=>{if(!seen.has(s.id)){seen.add(s.id);out.push(s)}})});
+  if(!out.length&&rs.every(r=>r.status==='rejected'))throw rs[0].reason;
+  return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
 async function loadHero(){
   try{
-    const d=await api('/scenes',{per_page:24,page:1});
-    heroSlides=(d.data||[]).map(normScene).filter(s=>s.bg).slice(0,5);
+    heroSlides=(await latestVMG(12)).filter(s=>s.bg).slice(0,5);
     $('#heroStrip').innerHTML=heroSlides.map((s,i)=>'<button data-hero="'+i+'"><img alt="" src="'+esc(s.img)+'" data-imgs="'+esc(s.imgs.join('|'))+'" onerror="imgFail(this)"></button>').join('');
     document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>setHero(+b.dataset.hero));
     if(heroSlides.length)setHero(0);
@@ -356,10 +363,11 @@ async function loadRow(el){
       el.querySelector('.track').innerHTML=items.length?items.map(p=>'<div style="flex:none;width:150px">'+perfCard(p)+'</div>').join(''):'<div class="empty">لا توجد نتائج</div>';
       return;
     }
-    const st=STUDIOS.find(s=>s.key===key);
-    const params=key==='latest'?{per_page:20,page:1}:{site_id:st.id,per_page:20,page:1};
-    const d=await api('/scenes',params);
-    const items=(d.data||[]).map(normScene).filter(s=>s.img);
+    let items;
+    if(key==='latest'){items=(await latestVMG(12)).filter(s=>s.img).slice(0,20)}
+    else{const st=STUDIOS.find(s=>s.key===key);
+      const d=await api('/scenes',{site_id:st.id,per_page:20,page:1});
+      items=(d.data||[]).map(normScene).filter(s=>isVMG(s)&&s.img)}
     el.querySelector('.track').innerHTML=items.length?items.map(sceneCard).join(''):'<div class="empty">لا توجد نتائج</div>';
   }catch(e){el.querySelector('.track').innerHTML='<div class="errbox">'+esc(errText(e))+'</div>'}
 }
@@ -412,14 +420,14 @@ async function nextPage(){
 function openStudio(st){
   pagedList({title:st.name,subtitle:'كل الأفلام من هذا الاستوديو',
     fetchPage:async p=>{const d=await api('/scenes',{site_id:st.id,per_page:24,page:p});
-      return{items:(d.data||[]).map(normScene),more:hasMore(d)}},
+      return{items:(d.data||[]).map(normScene).filter(isVMG),more:hasMore(d)}},
     cardFn:sceneCard});
 }
 function openFavs(){
   $('#navFav').classList.add('on');
   favs.forEach(f=>SC.set(String(f.id),f));
   pagedList({title:'المفضلة ❤️',subtitle:favs.length?favs.length+' فيلم محفوظ':'',
-    fetchPage:async()=>({items:favs,more:false}),cardFn:sceneCard});
+    fetchPage:async()=>({items:favs.filter(isVMG),more:false}),cardFn:sceneCard});
   setTimeout(()=>$('#navFav').classList.add('on'),0);
 }
 let searchTab='scenes',searchQ='';
@@ -429,8 +437,8 @@ function runSearch(q){
     +'<button data-tab="performers" class="'+(searchTab==='performers'?'on':'')+'">ممثلات</button></div>';
   if(searchTab==='scenes'){
     pagedList({title:'نتائج: '+q,headHtml:tabs,
-      fetchPage:async p=>{const d=await api('/scenes',{q,per_page:24,page:p});
-        return{items:(d.data||[]).map(normScene),more:hasMore(d)}},
+      fetchPage:async p=>{const d=await api('/scenes',{q,per_page:48,page:p});
+        return{items:(d.data||[]).map(normScene).filter(isVMG),more:hasMore(d)}},
       cardFn:sceneCard});
   }else{
     pagedList({title:'نتائج: '+q,headHtml:tabs,
@@ -447,7 +455,7 @@ async function openPerformer(id){
       let d;
       try{d=await api('/performers/'+encodeURIComponent(id)+'/scenes',{per_page:24,page})}
       catch(e){if(e.code==='http')d=await api('/scenes',{performer_id:id,per_page:24,page});else throw e}
-      return{items:(d.data||[]).map(normScene),more:hasMore(d)}},
+      return{items:(d.data||[]).map(normScene).filter(isVMG),more:hasMore(d)}},
     cardFn:sceneCard});
   try{
     const d=await api('/performers/'+encodeURIComponent(id));
@@ -500,9 +508,9 @@ async function openDetail(id){
 async function loadSimilar(s){
   const box=$('#similar'); if(!box)return;
   try{
-    const params=s.studio&&s.studio.id?{site_id:s.studio.id,per_page:13,page:1}:{per_page:13,page:2};
+    const params={site_id:isVMG(s)?s.studio.id:STUDIOS[0].id,per_page:13,page:1};
     const d=await api('/scenes',params);
-    const items=(d.data||[]).map(normScene).filter(x=>x.id!==s.id).slice(0,12);
+    const items=(d.data||[]).map(normScene).filter(x=>isVMG(x)&&x.id!==s.id).slice(0,12);
     if($('#similar'))$('#similar').innerHTML=items.length?items.map(sceneCard).join(''):'<div class="empty">لا توجد نتائج</div>';
   }catch(e){if($('#similar'))$('#similar').innerHTML='<div class="empty">تعذّر تحميل المشابهة</div>'}
 }
@@ -527,7 +535,7 @@ async function randomFilm(){
 function gateSetup(){
   $('#gate').classList.remove('hidden');
   $('#gate').innerHTML='<div class="gate-card"><div class="logo">MOV<b>I</b>ES</div>'
-    +'<p>موقعك الخاص بأفلام ThePornDB بنفس استوديوهات موقع test.<br>'
+    +'<p>موقعك الخاص بأفلام Vixen Media فقط: Vixen وBLACKED وBLACKEDraw وTUSHY وTUSHY Raw وDEEPER وSlayed وMilfy.<br>'
     +'الصق مفتاح API مرة واحدة واختر كلمة مرور: يُشفَّر المفتاح ويبقى في متصفح جهازك فقط، ولا يوجد في GitHub أبدًا.<br><b>للبالغين 18+ فقط.</b></p>'
     +'<div class="field"><label>مفتاح ThePornDB API</label><input id="gToken" type="password" autocomplete="off" placeholder="الصق المفتاح هنا"></div>'
     +'<div class="field"><label>كلمة مرور الموقع</label><input id="gPass" type="password" autocomplete="new-password" placeholder="اختر كلمة مرور لفتح الموقع"></div>'
