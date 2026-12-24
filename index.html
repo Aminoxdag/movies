@@ -797,9 +797,9 @@ function tpdbOpen(id) {
     const pill = 'shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-bold bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/10';
     bar.innerHTML =
       (fdUrl ? `<button data-tpbtn="play" onclick="tpPlayHere('${esc(x.id)}')" class="shrink-0 px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-black shadow-md shadow-emerald-500/25">▶ ${isAr() ? 'تشغيل هنا' : 'Play here'} · Fileditch</button>` : '')
+      + (fs4k ? `<a data-tpbtn="filester4k" href="https://filester.me/d/${esc(fs4k)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Filester 4K ↗</a>` : '')
       + (fsCode ? `<a data-tpbtn="filester" href="https://filester.me/d/${esc(fsCode)}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester ↗</a>` : '')
-      + (fdUrl ? `<a data-tpbtn="fileditch" href="${esc(fdUrl)}" target="_blank" rel="noopener noreferrer" class="${pill}">Fileditch ↗</a>` : '')
-      + (fs4k ? `<a data-tpbtn="filester4k" href="https://filester.me/d/${esc(fs4k)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Filester 4K ↗</a>` : '');
+      + (fdUrl ? `<a data-tpbtn="fileditch" href="${esc(fdUrl)}" target="_blank" rel="noopener noreferrer" class="${pill}">Fileditch ↗</a>` : '');
   }
   const trailer = tpUrl(x.trailer), link = tpUrl(x.url);
   const bg = tpImg(x) || NO_POSTER;
