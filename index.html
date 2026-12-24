@@ -487,7 +487,8 @@ async function loadMoreCollection() { await fetchCollectionPage(state.col.page +
 const TPDB_TOKEN = 'zWohchFNlJu7RT3P0ZK7QICamO5qMl3VDAbhWgbk151953a4';
 const TPDB = 'https://api.theporndb.net';
 const TPDB_STUDIOS = ['Vixen','Blacked','Blacked Raw','Tushy','Tushy Raw','Deeper','Slayed','Milfy','Wifey','HussiePass','See Him Fuck'];
-const tp = { studio:'all', query:'', page:1, more:false, items:[], ids:{}, token:0 };
+const tp = { studio:'all', query:'', page:1, more:false, items:[], ids:{}, token:0, linkOnly:false };
+const tpHasLink = x => typeof FILEDITCH !== 'undefined' && !!(FILEDITCH[x.id] || (typeof FILESTER !== 'undefined' && FILESTER[x.id]));
 const tpNorm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g,'');
 const tpUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const tpImg = x => tpUrl(x.background?.large || x.background?.full || x.poster || x.image || x.posters?.large);
@@ -527,21 +528,32 @@ async function tpdbLoad(reset) {
   more.classList.add('hidden');
   status.textContent = isAr() ? 'جارٍ التحميل…' : 'Loading…';
   const names = tp.studio === 'all' ? TPDB_STUDIOS : [tp.studio];
-  const results = await Promise.allSettled(names.map(n => tpStudioPage(n, page)));
-  if (token !== tp.token) return;
-  const ok = results.filter(r => r.status === 'fulfilled').map(r => r.value);
-  const failed = results.find(r => r.status === 'rejected');
-  if (!ok.length) {
+  let cur = page, fresh = [], failed = null, hasMore = false;
+  for (let attempt = 0; attempt < (tp.linkOnly ? 10 : 1); attempt++) {
+    const results = await Promise.allSettled(names.map(n => tpStudioPage(n, cur)));
+    if (token !== tp.token) return;
+    const ok = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+    failed = results.find(r => r.status === 'rejected') || failed;
+    if (!ok.length) break;
+    hasMore = ok.some(r => r.more);
+    let batch = ok.flatMap(r => r.items);
+    if (tp.linkOnly) batch = batch.filter(tpHasLink);
+    fresh.push(...batch);
+    if (!tp.linkOnly || fresh.length >= 24 || !hasMore) break;
+    cur++;
+  }
+  if (!fresh.length && failed && !tp.items.length) {
     status.textContent = (isAr() ? 'تعذر الاتصال بـ ThePornDB: ' : 'Could not reach ThePornDB: ') + failed.reason.message;
     more.classList.toggle('hidden', reset);
     return;
   }
-  const fresh = ok.flatMap(r => r.items).sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
+  fresh.sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
   tp.items.push(...fresh);
-  tp.page = page;
-  tp.more = ok.some(r => r.more);
+  tp.page = cur;
+  tp.more = hasMore;
   document.getElementById('tpdbGrid').insertAdjacentHTML('beforeend', fresh.map(x => tpCard(x, true)).join(''));
-  status.textContent = !tp.items.length ? t('no_results')
+  status.textContent = !tp.items.length
+    ? (tp.linkOnly ? (isAr() ? 'لا أفلام برابط هنا — الروابط لأفلام BLACKED وBLACKEDraw، جرّب أحد التبويبين أو «المزيد»' : 'No linked films here — links cover BLACKED and BLACKEDraw; try those tabs or Load more') : t('no_results'))
     : failed ? (isAr() ? 'تعذر تحميل بعض الاستوديوهات' : 'Some studios failed to load') : '';
   more.classList.toggle('hidden', !tp.more);
 }
@@ -549,11 +561,15 @@ async function tpdbLoad(reset) {
 function tpdbChrome() {
   document.getElementById('tpdbTitle').textContent = isAr() ? 'أفلام +18' : '18+ Movies';
   document.getElementById('tpdbMore').textContent = t('load_more');
-  document.getElementById('tpdbStudios').innerHTML = ['all', ...TPDB_STUDIOS].map(n => `
+  const linkCount = typeof FILEDITCH !== 'undefined' ? Object.keys(FILEDITCH).length : 0;
+  document.getElementById('tpdbStudios').innerHTML =
+    `<button onclick="tpToggleLink()" class="glass-tab shrink-0 px-4 py-2 rounded-xl border text-xs font-extrabold ${tp.linkOnly ? 'bg-emerald-500 text-black border-emerald-400' : 'text-emerald-300 border-emerald-500/40'}">▶ ${isAr() ? 'برابط فقط' : 'With link only'} (${linkCount.toLocaleString(isAr() ? 'ar-EG' : 'en-US')})</button>`
+    + ['all', ...TPDB_STUDIOS].map(n => `
     <button onclick="tpdbPick('${n}')" class="glass-tab ${tp.studio===n?'active-tab':'text-gray-200'} shrink-0 px-4 py-2 rounded-xl border border-white/10 text-xs font-bold">${n==='all' ? t('filter_all') : n}</button>`).join('');
 }
 
 function tpdbPick(n) { tp.studio = n; tpdbChrome(); tpdbLoad(true); }
+function tpToggleLink() { tp.linkOnly = !tp.linkOnly; tpdbChrome(); tpdbLoad(true); }
 
 const tpStore = {};
 const tpPoster = x => tpUrl(x.posters?.large || x.poster || x.image || x.background?.large) || NO_POSTER;
