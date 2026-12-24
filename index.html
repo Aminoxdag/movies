@@ -689,7 +689,7 @@ function tpCard(x, grid = false) {
   return `<div onclick="tpdbOpen('${esc(x.id)}')" title="${esc(x.title)}"
       class="clean-poster-card relative ${size} rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer">
       <img src="${esc(tpPoster(x))}" alt="${esc(x.title)}" loading="lazy" draggable="false" referrerpolicy="no-referrer" class="w-full aspect-[2/3] object-cover block"
-           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold"> ' + (isAr() ? '▶ تشغيل هنا' : '▶ Play here') + '</span>' : ''}${has4K ? '<a href="https://filester.me/d/' + esc(FILESTER4K[x.id]) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Filester 4K" class="absolute top-2 start-2 px-2.5 py-1 rounded-lg bg-amber-400 text-black text-[11px] font-extrabold shadow-md shadow-black/40 active:scale-95">4K ↗</a>' : ''}</div>`;
+           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold"> ' + (isAr() ? '▶ تشغيل هنا' : '▶ Play here') + '</span>' : ''}${has4K ? '<a href="https://filester.me/d/' + esc(FILESTER4K[x.id]) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Filester 4K" class="absolute top-2 start-2 px-3.5 py-2 rounded-xl bg-amber-400 text-black text-sm font-extrabold shadow-lg shadow-black/50 border-2 border-black/30 active:scale-95">4K ↗</a>' : ''}</div>`;
 }
 
 let tpRowsToken = 0;
