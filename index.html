@@ -221,9 +221,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
         <div class="mt-16">
           <div class="flex items-center gap-4"><h2 class="text-2xl sm:text-3xl font-black text-white shrink-0">🧩 الإضافات</h2><div class="flex-1 h-px bg-white/10"></div></div>
           <p class="addon-note" id="syncNote"></p>
-          <div class="flex flex-col sm:flex-row gap-3 mt-4">
-            <input id="addonSearch" type="search" placeholder="ابحث في الإضافات (مثال BLACKED)" class="addon-input" aria-label="بحث الإضافات">
-          </div>
+          <p class="addon-note">البحث من خانة البحث فوق يشمل أفلام الموقع وإضافاتك معًا.</p>
           <div id="addonRows"></div>
           <section id="results" hidden><h2 id="resultsTitle" class="text-xl font-black text-white mt-8"></h2><div class="addon-grid" id="resultsGrid"></div><p class="addon-note" id="resultsNote"></p></section>
           
@@ -1528,9 +1526,9 @@ async function loadRows(){
    const metas=j.metas||[];
    sc.replaceChildren(...metas.slice(0,30).map(m=>card(addon,m)));
           }).catch(()=>sc.replaceChildren(el("p",{className:"note",textContent:"تعذّر تحميل هذا الكتالوج."})))}}
-let searchT;$("addonSearch").oninput=()=>{clearTimeout(searchT);searchT=setTimeout(doSearch,450)};
+let searchT;document.getElementById("searchInput").addEventListener("input",()=>{clearTimeout(searchT);searchT=setTimeout(doSearch,600)});
 async function doSearch(){
- const q=$("addonSearch").value.trim();
+ const q=document.getElementById("searchInput").value.trim();
  if(!q){$("results").hidden=true;$("addonRows").hidden=false;return}
  $("addonRows").hidden=true;$("results").hidden=false;
  $("resultsTitle").textContent="نتائج البحث عن «"+q+"»";$("resultsNote").textContent="جارٍ البحث…";
