@@ -1926,7 +1926,78 @@ document.addEventListener("click",e=>{
    screen.orientation?.lock?.("landscape").catch(()=>{})}}
 });
 
+/* ===== ArtPlayer (ready-made) ===== */
+let tbArt=null;
+async function tbAddonSubs(){
+ const info=window._tbSub;if(!info)return[];
+ const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("subtitles"));
+ const out=[];
+ for(const a of providers){try{
+  const j=await fetchJSON(`${addonBase(a.url)}/subtitles/${info.type}/${encodeURIComponent(info.id)}.json`);
+  (j.subtitles||[]).slice(0,20).forEach(sub=>{if(sub.url)out.push({html:(sub.lang||"sub")+" · "+a.manifest.name,url:sub.url})});
+ }catch{}}
+ return out;
+}
+tbPlayTop=async url=>{
+ const iframe=$("playerIframe");iframe.parentElement.style.display="none";
+ const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display="none";
+ let box=$("tbArtBox");
+ if(!box){box=el("div",{id:"tbArtBox"});box.style.cssText="width:100%;aspect-ratio:16/9;background:#000";
+  iframe.parentElement.parentElement.insertBefore(box,iframe.parentElement.nextSibling)}
+ box.hidden=false;$("tbActions").hidden=false;
+ const w=$("tbWrap");if(w)w.hidden=true;
+ if(tbArt){tbArt.destroy(false);tbArt=null}
+ const subs=await tbAddonSubs();
+ const cfg=tbSubCfg;
+ tbArt=new Artplayer({
+  container:box,url,autoplay:true,playsInline:true,setting:true,playbackRate:true,
+  aspectRatio:true,fullscreen:true,fullscreenWeb:true,subtitleOffset:true,
+  miniProgressBar:true,autoOrientation:true,lock:true,fastForward:true,
+  theme:"#10b981",lang:"ar",
+  subtitle:{url:subs[0]?.url||"",type:"srt",encoding:"utf-8",escape:false,
+   style:{color:cfg.color,fontSize:cfg.size+"px",fontFamily:cfg.font,
+    backgroundColor:`rgba(0,0,0,${cfg.bgOpacity})`,
+    bottom:cfg.pos==="bottom"?(8+cfg.offset)+"%":cfg.pos==="middle"?"46%":"auto",
+    top:cfg.pos==="top"?"6%":"auto"}},
+  customType:{m3u8:(video,url2)=>{if(window.Hls&&Hls.isSupported()){
+    const h=new Hls();h.loadSource(url2);h.attachMedia(video)}else video.src=url2}},
+  settings:[
+   {html:"الترجمة",width:260,selector:[
+     {html:"بدون ترجمة",url:""},
+     ...subs.map((x,i)=>({html:x.html,url:x.url,default:i===0})),
+     {html:"+ إضافة ترجمة من جهازك",upload:true}],
+    onSelect(item){
+     if(item.upload){const inp=document.createElement("input");inp.type="file";inp.accept=".srt,.vtt,.ass";
+      inp.onchange=()=>{const f=inp.files[0];if(f)tbArt.subtitle.url=URL.createObjectURL(f)};inp.click();return item.html}
+     tbArt.subtitle.url=item.url||"";return item.html}},
+   {html:"موقع الترجمة",selector:[
+     {html:"تحت",value:"bottom",default:cfg.pos==="bottom"},
+     {html:"الوسط",value:"middle",default:cfg.pos==="middle"},
+     {html:"فوق",value:"top",default:cfg.pos==="top"}],
+    onSelect(item){cfg.pos=item.value;tbSaveCfg();
+     tbArt.subtitle.style({bottom:cfg.pos==="bottom"?"10%":cfg.pos==="middle"?"46%":"auto",
+      top:cfg.pos==="top"?"6%":"auto"});return item.html}},
+   {html:"حجم الترجمة",selector:[16,20,24,28,34,40].map(n=>({html:n+"px",value:n,default:cfg.size===n})),
+    onSelect(item){cfg.size=item.value;tbSaveCfg();tbArt.subtitle.style({fontSize:item.value+"px"});return item.html}},
+   {html:"لون الترجمة",selector:[
+     {html:"أبيض",value:"#ffffff",default:cfg.color==="#ffffff"},
+     {html:"أصفر",value:"#fde047"},{html:"زمردي",value:"#6ee7b7"},{html:"سماوي",value:"#7dd3fc"}],
+    onSelect(item){cfg.color=item.value;tbSaveCfg();tbArt.subtitle.style({color:item.value});return item.html}},
+   {html:"خلفية الترجمة",selector:[
+     {html:"بدون خلفية",value:0,default:cfg.bgOpacity===0},
+     {html:"شفافة",value:0.35},{html:"متوسطة",value:0.6},{html:"داكنة",value:0.85}],
+    onSelect(item){cfg.bgOpacity=item.value;tbSaveCfg();
+     tbArt.subtitle.style({backgroundColor:`rgba(0,0,0,${item.value})`});return item.html}},
+   {html:"خط الترجمة",selector:["Tahoma","Arial","Georgia","Verdana"].map(f=>({html:f,value:f,default:cfg.font===f})),
+    onSelect(item){cfg.font=item.value;tbSaveCfg();tbArt.subtitle.style({fontFamily:item.value});return item.html}},
+  ]});
+};
+const _tbStop3=tbStop;
+tbStop=(restore=true)=>{if(tbArt){tbArt.destroy(false);tbArt=null}
+ const box=$("tbArtBox");if(box)box.hidden=true;_tbStop3(restore)};
+
 </script>
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script src="https://cdn.jsdelivr.net/npm/artplayer/dist/artplayer.js"></script>
 </body>
 </html>
