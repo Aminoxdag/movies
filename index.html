@@ -1793,18 +1793,13 @@ function tbEnsureWrap(){
    $("tbTime").textContent=fmt(v.currentTime)+" / "+fmt(v.duration);
    if(v.duration)$("tbSeek").value=Math.round(v.currentTime/v.duration*1000)};
   v.addEventListener("timeupdate",sync);v.addEventListener("play",sync);v.addEventListener("pause",sync);
-  $("tbPlay").onclick=()=>v.paused?v.play():v.pause();
-  $("tbBig").onclick=()=>v.paused?v.play():v.pause();
+  
+  
   v.onclick=()=>v.paused?v.play():v.pause();
   $("tbSeek").oninput=e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration};
   $("tbBack10").onclick=()=>v.currentTime-=10;$("tbFwd10").onclick=()=>v.currentTime+=10;
   $("tbSpeed").onchange=e=>v.playbackRate=+e.target.value;
-  $("tbFull").onclick=async()=>{const w2=$("tbWrap"),v2=$("tbVideo");
- if(document.fullscreenElement){document.exitFullscreen();return}
- try{await (w2.requestFullscreen?w2.requestFullscreen():v2.requestFullscreen());
-  try{await screen.orientation.lock("landscape")}catch{}}
- catch{try{v2.webkitEnterFullscreen&&v2.webkitEnterFullscreen()}catch{}}};
-  $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"hidden":"disabled")};
+    $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"hidden":"disabled")};
   $("tbSubFileBtn").onclick=()=>$("tbSubFile").click();
   $("tbSubFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
    let t=await f.text();
@@ -1886,7 +1881,7 @@ tbEnsureWrap=()=>{
   w.append(panel);
   const btn=el("button",{id:"tbSubSettings",textContent:"إعدادات الترجمة"});
   $("tbFull").before(btn);
-  btn.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};btn.hidden=true;const sb=document.getElementById("tbSubSettingsBtn");if(sb)sb.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};
+  btn.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};btn.hidden=true;
   v.addEventListener("timeupdate",tbRenderCue);
   setInterval(()=>{[...v.textTracks].forEach(t=>{if(!t._tbHook){t._tbHook=1;t.addEventListener("cuechange",tbRenderCue)}})},1000);
   const $id=id=>document.getElementById(id);
