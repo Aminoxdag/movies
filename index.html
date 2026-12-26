@@ -1666,7 +1666,7 @@ async function loadTorboxSources(){
 function renderTb(){
  const counts={};tbAll.forEach(({st})=>{const q=streamQuality(st);counts[q]=(counts[q]||0)+1});
  const chips=$("tbChips");chips.replaceChildren();
- [["all","كل الجودات",tbAll.length],...QUALITIES.filter(q=>counts[q]).map(q=>[q,q,counts[q]])].forEach(([v,label,n])=>{
+ [["all","كل الجودات",tbAll.length],...["4K","1440p","1080p","720p","480p","360p","أخرى"].filter(q=>counts[q]).map(q=>[q,q,counts[q]])].forEach(([v,label,n])=>{
   const b=el("button",{type:"button",textContent:`${label} (${n})`,"aria-pressed":String(tbQuality===v),
    onclick:()=>{tbQuality=v;renderTb()}});chips.append(b)});
  const box=$("tbStreams");box.replaceChildren();
