@@ -137,6 +137,14 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 .tbRow button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:44px;min-height:40px;padding:6px 10px;cursor:pointer;font-weight:700}
 .tbRow select{background:#10141c;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:40px;max-width:180px}
 #tbBig{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;color:#fff;font-size:64px;cursor:pointer;text-shadow:0 4px 30px #000}
+
+#tbCue{position:absolute;inset-inline:4%;text-align:center;pointer-events:none;z-index:3;line-height:1.45;font-weight:700;text-shadow:0 2px 8px #000;white-space:pre-line}
+#tbCue span{padding:2px 10px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#tbSubPanel{position:absolute;inset-inline:10px;bottom:86px;z-index:4;background:rgba(10,12,16,.96);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;color:#fff;display:grid;gap:10px;font-size:13px}
+#tbSubPanel label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#tbSubPanel select,#tbSubPanel input[type=color]{background:#10141c;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:38px;padding:4px 8px}
+#tbSubPanel input[type=range]{accent-color:#10b981;flex:1}
+#tbSubPanel button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:44px;min-height:38px;cursor:pointer;font-weight:700}
 </style>
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 </head>
@@ -1833,6 +1841,75 @@ playStream=async st=>{
   window._tbSub=curMeta?{type:curMeta.meta.type||"movie",id:curMeta.meta.id}:null;
   tbPlayTop(st.url);return}
  return _playStream(st)};
+
+/* Subtitle settings: choice, position, delay, color, opacity, font, size */
+const tbSubCfg=Object.assign({pos:"bottom",offset:0,color:"#ffffff",bgOpacity:0.75,font:"Tahoma",size:22,delay:0},
+ JSON.parse(localStorage.getItem("tb.subCfg")||"{}"));
+function tbSaveCfg(){localStorage.setItem("tb.subCfg",JSON.stringify(tbSubCfg));tbRenderCue()}
+function tbRenderCue(){
+ const v=$("tbVideo"),cue=$("tbCue");if(!cue)return;
+ const track=[...v.textTracks].find(t=>t.mode==="showing");
+ const active=track&&track.activeCues&&track.activeCues[0];
+ cue.innerHTML=active?`<span>${active.text.replace(/<[^>]+>/g,"")}</span>`:"";
+ const span=cue.querySelector("span");
+ if(span){span.style.color=tbSubCfg.color;
+  span.style.background=`rgba(0,0,0,${tbSubCfg.bgOpacity})`;
+  cue.style.fontFamily=tbSubCfg.font;cue.style.fontSize=tbSubCfg.size+"px"}
+ cue.style.top=tbSubCfg.pos==="top"?"6%":tbSubCfg.pos==="middle"?"46%":"auto";
+ cue.style.bottom=tbSubCfg.pos==="bottom"?(8+tbSubCfg.offset)+"%":"auto";
+ if(tbSubCfg.pos!=="bottom")cue.style.transform=`translateY(${tbSubCfg.offset}%)`;else cue.style.transform="";
+}
+const _tbEnsure=tbEnsureWrap;
+tbEnsureWrap=()=>{
+ const w=_tbEnsure(),v=$("tbVideo");
+ if(!$("tbCue")){
+  const cue=el("div",{id:"tbCue"});w.append(cue);
+  const panel=el("div",{id:"tbSubPanel",hidden:true});
+  panel.innerHTML=`
+  <label>الترجمة <select id="tbCfgTrack"></select></label>
+  <label>الموقع <select id="tbCfgPos"><option value="bottom">تحت</option><option value="middle">الوسط</option><option value="top">فوق</option></select></label>
+  <label>رفع/تنزيل <input id="tbCfgOffset" type="range" min="-20" max="40" step="1"></label>
+  <label>التأخير <span><button id="tbCfgDelayM">-0.5</button> <b id="tbCfgDelayVal"></b> <button id="tbCfgDelayP">+0.5</button></span></label>
+  <label>لون النص <input id="tbCfgColor" type="color"></label>
+  <label>شفافية الخلفية <input id="tbCfgOpacity" type="range" min="0" max="1" step="0.05"></label>
+  <label>بدون خلفية <input id="tbCfgNoBg" type="checkbox" style="width:22px;height:22px"></label>
+  <label>الخط <select id="tbCfgFont"><option>Tahoma</option><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option></select></label>
+  <label>الحجم <span><button id="tbCfgSizeM">-</button> <b id="tbCfgSizeVal"></b> <button id="tbCfgSizeP">+</button></span></label>`;
+  w.append(panel);
+  const btn=el("button",{id:"tbSubSettings",textContent:"إعدادات الترجمة"});
+  $("tbFull").before(btn);
+  btn.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};
+  v.addEventListener("timeupdate",tbRenderCue);
+  setInterval(()=>{[...v.textTracks].forEach(t=>{if(!t._tbHook){t._tbHook=1;t.addEventListener("cuechange",tbRenderCue)}})},1000);
+  const $id=id=>document.getElementById(id);
+  $id("tbCfgPos").onchange=e=>{tbSubCfg.pos=e.target.value;tbSaveCfg()};
+  $id("tbCfgOffset").oninput=e=>{tbSubCfg.offset=+e.target.value;tbSaveCfg()};
+  $id("tbCfgColor").oninput=e=>{tbSubCfg.color=e.target.value;tbSaveCfg()};
+  $id("tbCfgOpacity").oninput=e=>{tbSubCfg.bgOpacity=+e.target.value;$id("tbCfgNoBg").checked=false;tbSaveCfg()};
+  $id("tbCfgNoBg").onchange=e=>{tbSubCfg.bgOpacity=e.target.checked?0:0.75;tbSaveCfg();tbSyncCfgPanel()};
+  $id("tbCfgFont").onchange=e=>{tbSubCfg.font=e.target.value;tbSaveCfg()};
+  $id("tbCfgSizeM").onclick=()=>{tbSubCfg.size=Math.max(12,tbSubCfg.size-2);tbSaveCfg();tbSyncCfgPanel()};
+  $id("tbCfgSizeP").onclick=()=>{tbSubCfg.size=Math.min(44,tbSubCfg.size+2);tbSaveCfg();tbSyncCfgPanel()};
+  const shift=d=>{tbSubCfg.delay=Math.round((tbSubCfg.delay+d)*10)/10;
+   [...v.textTracks].forEach(t=>{if(t.cues)[...t.cues].forEach(c=>{c.startTime+=d;c.endTime+=d})});
+   tbSaveCfg();tbSyncCfgPanel()};
+  $id("tbCfgDelayM").onclick=()=>shift(-0.5);$id("tbCfgDelayP").onclick=()=>shift(0.5);
+  $id("tbCfgTrack").onchange=e=>{const sel=$("tbSubs");sel.value=e.target.value;sel.dispatchEvent(new Event("change"));tbRenderCue()};
+ }
+ return w;
+};
+function tbSyncCfgPanel(){
+ const $id=id=>document.getElementById(id);if(!$id("tbCfgPos"))return;
+ $id("tbCfgPos").value=tbSubCfg.pos;$id("tbCfgOffset").value=tbSubCfg.offset;
+ $id("tbCfgColor").value=tbSubCfg.color;$id("tbCfgOpacity").value=tbSubCfg.bgOpacity;
+ $id("tbCfgNoBg").checked=tbSubCfg.bgOpacity===0;$id("tbCfgFont").value=tbSubCfg.font;
+ $id("tbCfgSizeVal").textContent=tbSubCfg.size+"px";$id("tbCfgDelayVal").textContent=tbSubCfg.delay+"s";
+ const sel=$("tbSubs"),cfg=$id("tbCfgTrack");
+ cfg.replaceChildren(...[...sel.options].map(o=>el("option",{value:o.value,textContent:o.textContent})));
+ cfg.value=sel.value;
+}
+const _tbRefresh=tbRefreshSubs;
+tbRefreshSubs=()=>{_tbRefresh();tbSyncCfgPanel();tbRenderCue()};
 
 </script>
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
