@@ -1664,15 +1664,15 @@ async function loadTorboxSources(){
  }catch(e){note.textContent="تعذر جلب المصادر: "+e.message}
 }
 function renderTb(){
- const counts={};tbAll.forEach(({st})=>{const q=qualityOf(st);counts[q]=(counts[q]||0)+1});
+ const counts={};tbAll.forEach(({st})=>{const q=streamQuality(st);counts[q]=(counts[q]||0)+1});
  const chips=$("tbChips");chips.replaceChildren();
  [["all","كل الجودات",tbAll.length],...QUALITIES.filter(q=>counts[q]).map(q=>[q,q,counts[q]])].forEach(([v,label,n])=>{
   const b=el("button",{type:"button",textContent:`${label} (${n})`,"aria-pressed":String(tbQuality===v),
    onclick:()=>{tbQuality=v;renderTb()}});chips.append(b)});
  const box=$("tbStreams");box.replaceChildren();
- tbAll.filter(({st})=>tbQuality==="all"||qualityOf(st)===tbQuality).forEach(({addon,st})=>{
+ tbAll.filter(({st})=>tbQuality==="all"||streamQuality(st)===tbQuality).forEach(({addon,st})=>{
   box.append(el("button",{type:"button",className:"streamBtn",
-   textContent:`${qualityOf(st)} · ${addon.manifest.name}\n${st.title||st.name||""}`,
+   textContent:`${streamQuality(st)} · ${addon.manifest.name}\n${st.title||st.name||""}`,
    onclick:()=>playTb(addon,st)}))});
 }
 async function playTb(addon,st){
