@@ -109,6 +109,18 @@ dialog.addon-dialog::backdrop{background:rgba(0,0,0,.7)}
 #addonToast{position:fixed;bottom:24px;inset-inline:16px;z-index:80;background:#10141c;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px 18px;text-align:center;color:#fff}
 .addon-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;color:#fff;min-height:48px}
 @media(max-width:600px){.addon-card{flex-basis:128px}.addon-card img{width:128px;height:192px}}
+
+/* Addons luxury (movies identity) */
+#addonsSection,.addon-dialog{backdrop-filter:blur(18px)}
+.addon-card{transition:transform .25s ease}
+.addon-card:hover{transform:translateY(-6px) scale(1.02)}
+.addon-card img{border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.addon-card:hover img{border-color:rgba(16,185,129,.6);box-shadow:0 22px 50px rgba(16,185,129,.25)}
+#addonRows .row h2{background:linear-gradient(90deg,#fff,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.addon-chips button[aria-pressed=true]{box-shadow:0 8px 24px rgba(16,185,129,.35)}
+.streamBtn:hover{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.08)}
+dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.addon-row:hover{border-color:rgba(16,185,129,.4)}
 </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
