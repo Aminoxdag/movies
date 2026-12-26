@@ -1797,7 +1797,11 @@ function tbEnsureWrap(){
   $("tbSeek").oninput=e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration};
   $("tbBack10").onclick=()=>v.currentTime-=10;$("tbFwd10").onclick=()=>v.currentTime+=10;
   $("tbSpeed").onchange=e=>v.playbackRate=+e.target.value;
-  $("tbFull").onclick=()=>{const w2=$("tbWrap");document.fullscreenElement?document.exitFullscreen():w2.requestFullscreen?.()};
+  $("tbFull").onclick=async()=>{const w2=$("tbWrap"),v2=$("tbVideo");
+ if(document.fullscreenElement){document.exitFullscreen();return}
+ try{await (w2.requestFullscreen?w2.requestFullscreen():v2.requestFullscreen());
+  try{await screen.orientation.lock("landscape")}catch{}}
+ catch{try{v2.webkitEnterFullscreen&&v2.webkitEnterFullscreen()}catch{}}};
   $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"hidden":"disabled")};
   $("tbSubFileBtn").onclick=()=>$("tbSubFile").click();
   $("tbSubFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
