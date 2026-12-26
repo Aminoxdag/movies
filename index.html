@@ -148,7 +148,6 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 #tbSubPanel input[type=range]{accent-color:#10b981;flex:1}
 #tbSubPanel button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:44px;min-height:38px;cursor:pointer;font-weight:700}
 </style>
-<link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
 
@@ -1996,8 +1995,16 @@ const _tbStop3=tbStop;
 tbStop=(restore=true)=>{if(tbArt){tbArt.destroy(false);tbArt=null}
  const box=$("tbArtBox");if(box)box.hidden=true;_tbStop3(restore)};
 
+/* Player removed: sources open externally, servers stay normal */
+tbPlayTop=url=>{tbUrl=url;$("tbActions").hidden=false;
+ $("tbNote").textContent="اختر مشغّلًا خارجيًا: QuantumMPV أو VLC، أو انسخ الرابط";
+ const box=$("tbArtBox");if(box)box.hidden=true;
+ const w=$("tbWrap");if(w)w.hidden=true;
+ const iframe=$("playerIframe");if(iframe)iframe.parentElement.style.display="";
+ const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display=""};
+
 </script>
-<script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-<script src="https://cdn.jsdelivr.net/npm/artplayer/dist/artplayer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+
 </body>
 </html>
