@@ -297,7 +297,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
       </div>
 
       <div class="w-full rounded-3xl overflow-hidden bg-black border border-white/15 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95),0_0_50px_-15px_rgba(16,185,129,0.18)]">
-        <div class="hidden flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0a0c10]/95 border-b border-white/10">
+        <div style="display:none" class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0a0c10]/95 border-b border-white/10">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar drag-scroll">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 shrink-0 mr-1" data-i18n="servers_label">Servers:</span>
             <div id="serverButtonsRow" class="flex items-center gap-2"></div>
@@ -309,7 +309,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
             </button>
           </div>
         </div>
-        <div class="w-full hidden" style="position:relative; aspect-ratio:16/9;">
+        <div class="w-full" style="display:none;position:relative; aspect-ratio:16/9;">
           <iframe id="playerIframe" title="Stellar player" src="about:blank"
             style="position:absolute; inset:0; width:100%; height:100%; border:0;"
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
@@ -1652,7 +1652,7 @@ async function loadTorboxSources(){
   const ext=await tmdb(`/${type}/${id}/external_ids`);
   const imdb=ext.imdb_id;if(!imdb)throw new Error("لا يوجد IMDb ID لهذا العنوان");
   const streamId=type==="tv"?`${imdb}:${season}:${episode}`:imdb;
-  const providers=streamProviders(type==="tv"?"series":"movie");
+  const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("stream")&&(!a.manifest.types||a.manifest.types.includes(type==="tv"?"series":"movie")));
   if(!providers.length){note.textContent="لا توجد إضافة مصادر مثبتة. افتح «إضافاتي» وثبّت Torrentio أو TPB.";return}
   const res=await Promise.allSettled(providers.map(a=>
    fetchJSON(`${addonBase(a.url)}/stream/${type==="tv"?"series":"movie"}/${encodeURIComponent(streamId)}.json`)
