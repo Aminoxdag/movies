@@ -126,6 +126,17 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 #addonRows .addon-card{width:150px !important;min-width:150px !important;max-width:150px !important;flex:0 0 150px !important}
 #addonRows .addon-card img{width:150px !important;height:225px !important;max-width:150px !important}
 @media(max-width:600px){#addonRows .addon-card{width:128px !important;min-width:128px !important;max-width:128px !important;flex-basis:128px !important}#addonRows .addon-card img{width:128px !important;height:192px !important;max-width:128px !important}}
+
+/* Custom site player */
+#tbWrap{position:relative;background:#000;aspect-ratio:16/9}
+#tbWrap video{width:100%;height:100%;display:block;background:#000}
+#tbWrap video::cue{font-size:var(--cueSize,22px);background:rgba(0,0,0,.75);color:#fff}
+#tbBar{position:absolute;inset-inline:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;gap:8px}
+#tbSeek{width:100%;accent-color:#10b981}
+.tbRow{display:flex;align-items:center;gap:10px;color:#fff;font-size:13px;flex-wrap:wrap}
+.tbRow button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:44px;min-height:40px;padding:6px 10px;cursor:pointer;font-weight:700}
+.tbRow select{background:#10141c;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:40px;max-width:180px}
+#tbBig{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;color:#fff;font-size:64px;cursor:pointer;text-shadow:0 4px 30px #000}
 </style>
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 </head>
@@ -1747,6 +1758,81 @@ tbStop=(restore=true)=>{if(tbHls){tbHls.destroy();tbHls=null}
 /* Unified search: addon results inside collection search page */
 (()=>{const r=$("results"),c=document.getElementById("collectionView");
  if(r&&c){r.className="mt-10";c.append(r)}})();
+
+/* ===== Custom player from scratch ===== */
+let tbDelay=0;
+function tbEnsureWrap(){
+ const v=$("tbVideo");let w=$("tbWrap");
+ if(!w){w=el("div",{id:"tbWrap"});
+  w.innerHTML=`<button id="tbBig" aria-label="تشغيل">▶</button>
+  <div id="tbBar"><input id="tbSeek" type="range" min="0" max="1000" value="0" aria-label="التقدم">
+  <div class="tbRow"><button id="tbPlay">▶</button><span id="tbTime">0:00 / 0:00</span>
+  <button id="tbBack10">-10</button><button id="tbFwd10">+10</button>
+  <select id="tbSpeed" aria-label="السرعة"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
+  <select id="tbSubs" aria-label="الترجمة"><option value="-1">بدون ترجمة</option></select>
+  <label class="tbRow" style="gap:4px"><button id="tbSubFileBtn" type="button">+ ترجمة</button><input id="tbSubFile" type="file" accept=".srt,.vtt" hidden></label>
+  <button id="tbDelayM">ترجمة -0.5</button><span id="tbDelayVal">0s</span><button id="tbDelayP">+0.5</button>
+  <button id="tbCueSize">حجم الترجمة</button>
+  <button id="tbFull">⛶</button></div></div>`;
+  const iframe=$("playerIframe");iframe.parentElement.parentElement.insertBefore(w,iframe.parentElement.nextSibling);
+  w.append(v);v.removeAttribute("controls");v.style.cssText="";
+  const fmt=t=>{if(!isFinite(t))return"0:00";t=Math.floor(t);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+  const sync=()=>{$("tbPlay").textContent=v.paused?"▶":"⏸";$("tbBig").style.display=v.paused?"grid":"none";
+   $("tbTime").textContent=fmt(v.currentTime)+" / "+fmt(v.duration);
+   if(v.duration)$("tbSeek").value=Math.round(v.currentTime/v.duration*1000)};
+  v.addEventListener("timeupdate",sync);v.addEventListener("play",sync);v.addEventListener("pause",sync);
+  $("tbPlay").onclick=()=>v.paused?v.play():v.pause();
+  $("tbBig").onclick=()=>v.paused?v.play():v.pause();
+  v.onclick=()=>v.paused?v.play():v.pause();
+  $("tbSeek").oninput=e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration};
+  $("tbBack10").onclick=()=>v.currentTime-=10;$("tbFwd10").onclick=()=>v.currentTime+=10;
+  $("tbSpeed").onchange=e=>v.playbackRate=+e.target.value;
+  $("tbFull").onclick=()=>{const w2=$("tbWrap");document.fullscreenElement?document.exitFullscreen():w2.requestFullscreen?.()};
+  $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"showing":"disabled")};
+  $("tbSubFileBtn").onclick=()=>$("tbSubFile").click();
+  $("tbSubFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+   let t=await f.text();
+   if(/\.srt$/i.test(f.name))t="WEBVTT\n\n"+t.replace(/\r+/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
+   const tr=document.createElement("track");tr.kind="captions";tr.label=f.name;tr.srclang="ar";
+   tr.src=URL.createObjectURL(new Blob([t],{type:"text/vtt"}));v.append(tr);
+   setTimeout(tbRefreshSubs,300);toast("أُضيفت الترجمة: "+f.name)};
+  const shift=d=>{tbDelay=Math.round((tbDelay+d)*10)/10;$("tbDelayVal").textContent=tbDelay+"s";
+   [...v.textTracks].forEach(t=>{if(t.cues)[...t.cues].forEach(c=>{c.startTime+=d;c.endTime+=d})})};
+  $("tbDelayM").onclick=()=>shift(-0.5);$("tbDelayP").onclick=()=>shift(0.5);
+  let cue=22;$("tbCueSize").onclick=()=>{cue=cue>=34?16:cue+6;v.style.setProperty("--cueSize",cue+"px")};
+ }
+ return w;
+}
+function tbRefreshSubs(){
+ const v=$("tbVideo"),sel=$("tbSubs");if(!sel)return;
+ const cur=sel.value;sel.replaceChildren(el("option",{value:"-1",textContent:"بدون ترجمة"}));
+ [...v.querySelectorAll("track")].forEach((t,i)=>sel.append(el("option",{value:String(i),textContent:t.label||("ترجمة "+(i+1))})));
+ if(sel.options.length>1){sel.value=String(sel.options.length-1);
+  [...v.textTracks].forEach((t,i)=>t.mode=i==sel.value?"showing":"disabled")}
+}
+const _tbPlayTop2=tbPlayTop;
+tbPlayTop=url=>{
+ const iframe=$("playerIframe");iframe.parentElement.style.display="none";
+ const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display="none";
+ const w=tbEnsureWrap();w.hidden=false;const v=$("tbVideo");
+ v.querySelectorAll("track").forEach(t=>t.remove());tbDelay=0;
+ if(tbHls){tbHls.destroy();tbHls=null}
+ v.src=url;v.hidden=false;$("tbActions").hidden=false;
+ if(/\.m3u8(\?|$)/i.test(url)&&window.Hls&&Hls.isSupported()){tbHls=new Hls();tbHls.loadSource(url);tbHls.attachMedia(v)}
+ v.play().catch(()=>{});
+ loadTbSubtitles(v).then(tbRefreshSubs);
+};
+const _tbStop2=tbStop;
+tbStop=(restore=true)=>{const w=$("tbWrap");if(w)w.hidden=true;_tbStop2(restore)};
+/* Addon movies (e.g. BLACKED) play in same custom player */
+const _playStream=playStream;
+playStream=async st=>{
+ if(st.url){$("itemBox").close();curUrl=st.url;tbUrl=st.url;
+  switchView("player");window.scrollTo({top:0,behavior:"smooth"});
+  const t=curMeta?.meta?.name||"";if(t)document.getElementById("detailTitle").textContent=t;
+  window._tbSub=curMeta?{type:curMeta.meta.type||"movie",id:curMeta.meta.id}:null;
+  tbPlayTop(st.url);return}
+ return _playStream(st)};
 
 </script>
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
