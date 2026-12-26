@@ -146,7 +146,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
             class="w-full transition-all duration-300 bg-white/[0.06] hover:bg-white/[0.09] focus:bg-[#10141c] text-xs sm:text-sm text-white placeholder-gray-400 rounded-2xl ltr:pl-11 ltr:pr-4 rtl:pr-11 rtl:pl-4 py-2.5 sm:py-3 border border-white/10 focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-400/15 focus:outline-none text-center focus:text-start" />
         </div>
       </div>
-      <div class="col-span-3 flex items-center justify-end gap-2"><a href="my-torbox/" title="حسابي ومكتبة TorBox" aria-label="حسابي" class="flex items-center justify-center w-11 h-11 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-lg transition-all active:scale-95"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="acctGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="12" cy="12" r="10" stroke="url(#acctGrad)" stroke-width="1.6"/><circle cx="12" cy="9.2" r="3.1" fill="url(#acctGrad)"/><path d="M5.6 19.2c1.5-3 3.8-4.4 6.4-4.4s4.9 1.4 6.4 4.4" stroke="url(#acctGrad)" stroke-width="1.8" stroke-linecap="round"/></svg></a>
+      <div class="col-span-3 flex items-center justify-end gap-2"><button onclick="switchView('addons')" title="إضافاتي" class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-gray-100 font-bold text-xs sm:text-sm transition-all active:scale-95">🧩 <span class="hidden sm:inline">إضافاتي</span></button><a href="my-torbox/" title="حسابي ومكتبة TorBox" aria-label="حسابي" class="flex items-center justify-center w-11 h-11 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-lg transition-all active:scale-95"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="acctGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6ee7b7"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="12" cy="12" r="10" stroke="url(#acctGrad)" stroke-width="1.6"/><circle cx="12" cy="9.2" r="3.1" fill="url(#acctGrad)"/><path d="M5.6 19.2c1.5-3 3.8-4.4 6.4-4.4s4.9 1.4 6.4 4.4" stroke="url(#acctGrad)" stroke-width="1.8" stroke-linecap="round"/></svg></a>
         <button id="langToggleBtn" onclick="toggleLanguage()" title="Switch Language / تغيير اللغة"
           class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-gray-100 font-bold text-xs sm:text-sm transition-all active:scale-95">
           <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i><span id="langLabel">العربية</span>
@@ -225,11 +225,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
           </div>
           <div id="addonRows"></div>
           <section id="results" hidden><h2 id="resultsTitle" class="text-xl font-black text-white mt-8"></h2><div class="addon-grid" id="resultsGrid"></div><p class="addon-note" id="resultsNote"></p></section>
-          <section id="addonsSection" class="mt-10">
-            <form id="addonInstall"><label class="block text-gray-400 text-sm mb-2">رابط إضافة Stremio / Nuvio (manifest.json)<input id="addonUrl" type="url" dir="ltr" placeholder="https://…/manifest.json" required class="addon-input mt-2"></label>
-            <button class="addon-btn pri">تثبيت الإضافة</button> <button type="button" class="addon-btn" id="updateAddons">تحديث الإضافات</button></form>
-            <div id="installedAddons"></div>
-          </section>
+          
         </div>
 
       </div>
@@ -280,7 +276,16 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
   </section>
 
   <!-- PLAYER -->
-  <section id="playerView" class="view-section hidden pt-32 sm:pt-36">
+  <section id="addonsView" class="view-section hidden pt-32 sm:pt-36 max-w-[1100px] mx-auto px-4 sm:px-8 pb-20">
+<h2 class="text-3xl font-black text-white">🧩 إضافاتي</h2>
+<p class="addon-note" id="syncNotePage"></p>
+<section id="addonsSection" class="mt-10">
+            <form id="addonInstall"><label class="block text-gray-400 text-sm mb-2">رابط إضافة Stremio / Nuvio (manifest.json)<input id="addonUrl" type="url" dir="ltr" placeholder="https://…/manifest.json" required class="addon-input mt-2"></label>
+            <button class="addon-btn pri">تثبيت الإضافة</button> <button type="button" class="addon-btn" id="updateAddons">تحديث الإضافات</button></form>
+            <div id="installedAddons"></div>
+          </section>
+</section>
+<section id="playerView" class="view-section hidden pt-32 sm:pt-36">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-8">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
         <button onclick="closePlayer()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/10 text-sm font-bold text-white transition-all">
@@ -292,7 +297,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
       </div>
 
       <div class="w-full rounded-3xl overflow-hidden bg-black border border-white/15 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95),0_0_50px_-15px_rgba(16,185,129,0.18)]">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0a0c10]/95 border-b border-white/10">
+        <div class="hidden flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0a0c10]/95 border-b border-white/10">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar drag-scroll">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 shrink-0 mr-1" data-i18n="servers_label">Servers:</span>
             <div id="serverButtonsRow" class="flex items-center gap-2"></div>
@@ -304,7 +309,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
             </button>
           </div>
         </div>
-        <div class="w-full" style="position:relative; aspect-ratio:16/9;">
+        <div class="w-full hidden" style="position:relative; aspect-ratio:16/9;">
           <iframe id="playerIframe" title="Stellar player" src="about:blank"
             style="position:absolute; inset:0; width:100%; height:100%; border:0;"
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
@@ -312,7 +317,13 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
         </div>
       </div>
 
-      <div id="tvControlsPanel" class="hidden mt-6 p-5 sm:p-6 rounded-3xl bg-surface/90 backdrop-blur-xl border border-white/10">
+      <div class="p-4 sm:p-6 bg-[#0a0c10]/95">
+<div class="flex items-center gap-3 flex-wrap"><h3 class="text-lg font-black text-white">▶ مصادر TorBox حقي</h3><span class="addon-note" id="tbNote">اختر جودة ومصدرًا من إضافاتك</span></div>
+<video id="tbVideo" controls playsinline preload="metadata" hidden style="width:100%;border-radius:18px;background:#000;max-height:60vh;margin-top:14px"></video>
+<div class="addon-chips" id="tbChips"></div><div id="tbStreams"></div>
+<div class="addon-chips" id="tbActions" hidden><button type="button" id="tbQuantum" class="pri">فتح في QuantumMPV</button><button type="button" id="tbCopy">نسخ الرابط</button></div>
+</div>
+<div id="tvControlsPanel" class="hidden mt-6 p-5 sm:p-6 rounded-3xl bg-surface/90 backdrop-blur-xl border border-white/10">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div class="flex items-center gap-2.5">
             <i data-lucide="tv" class="w-5 h-5 text-emerald-400"></i>
@@ -1304,7 +1315,7 @@ function switchView(name) {
   if (name !== 'player') state.previousView = name;
   state.currentView = name;
   if (name !== 'player') tpMode(false);
-  ['home', 'collection', 'player', 'tpdb'].forEach(v => document.getElementById(v + 'View').classList.toggle('hidden', v !== name));
+  ['home', 'collection', 'player', 'tpdb', 'addons'].forEach(v => document.getElementById(v + 'View').classList.toggle('hidden', v !== name));
   // Pause hero trailer when not on home
   const hero = document.getElementById('heroTrailerIframe');
   if (name !== 'home') { hero.dataset.src = hero.src; hero.src = 'about:blank'; }
@@ -1461,7 +1472,7 @@ async function sbToken(){
  return j.access_token}
 async function syncPull(){
  const token=await sbToken();
- if(!token){$("syncNote").textContent="إضافاتك محفوظة على هذا الجهاز. سجّل دخولك بحسابك الخادمي من أيقونة الحساب عشان تنحفظ إضافاتك في حسابك وما تنحذف أبدًا.";return}
+ if(!token){const _sn=$("syncNotePage");if(_sn)_sn.textContent=$("syncNote").textContent="إضافاتك محفوظة على هذا الجهاز. سجّل دخولك بحسابك الخادمي من أيقونة الحساب عشان تنحفظ إضافاتك في حسابك وما تنحذف أبدًا.";return}
  try{const r=await fetch(SB+"/rest/v1/torbox_vaults?select=addons&user_id=eq."+sbSession.user_id,{headers:{apikey:SBK,Authorization:"Bearer "+token}});
   const rows=await r.json().catch(()=>[]);
   const server=rows[0]?.addons||[];
@@ -1470,8 +1481,8 @@ async function syncPull(){
    addons=merged;store.set("tbx.addons",addons);
    if(merged.length!==server.length)await syncPush(token);
   }else if((addons||[]).length)await syncPush(token);
-  $("syncNote").textContent="إضافاتك محفوظة في حسابك الخادمي ("+(sbSession.email||"")+") وتتزامن تلقائيًا.";
- }catch{$("syncNote").textContent="تعذّرت مزامنة الإضافات مع حسابك الآن؛ نسختك على الجهاز محفوظة."}}
+  const _sn=$("syncNotePage");if(_sn)_sn.textContent=$("syncNote").textContent="إضافاتك محفوظة في حسابك الخادمي ("+(sbSession.email||"")+") وتتزامن تلقائيًا.";
+ }catch{const _sn=$("syncNotePage");if(_sn)_sn.textContent=$("syncNote").textContent="تعذّرت مزامنة الإضافات مع حسابك الآن؛ نسختك على الجهاز محفوظة."}}
 async function syncPush(token){
  token=token||await sbToken();if(!token)return;
  try{await fetch(SB+"/rest/v1/torbox_vaults?user_id=eq."+sbSession.user_id,{method:"PATCH",
@@ -1624,6 +1635,53 @@ $("updateAddons").onclick=async e=>{e.currentTarget.disabled=true;await updateAd
  renderInstalled();loadRows();
  updateAddons(false);
 })();
+
+/* TorBox sources instead of servers */
+let tbAll=[],tbQuality="all",tbUrl="";
+async function loadTorboxSources(){
+ const note=$("tbNote"),box=$("tbStreams"),chips=$("tbChips");if(!box)return;
+ box.replaceChildren();chips.replaceChildren();$("tbVideo").hidden=true;$("tbActions").hidden=true;
+ note.textContent="جارٍ جلب مصادر TorBox من إضافاتك…";
+ try{
+  const {id,type,season,episode}=state.player;
+  const ext=await tmdb(`/${type}/${id}/external_ids`);
+  const imdb=ext.imdb_id;if(!imdb)throw new Error("لا يوجد IMDb ID لهذا العنوان");
+  const streamId=type==="tv"?`${imdb}:${season}:${episode}`:imdb;
+  const providers=streamProviders(type==="tv"?"series":"movie");
+  if(!providers.length){note.textContent="لا توجد إضافة مصادر مثبتة. افتح «إضافاتي» وثبّت Torrentio أو TPB.";return}
+  const res=await Promise.allSettled(providers.map(a=>
+   fetchJSON(`${addonBase(a.url)}/stream/${type==="tv"?"series":"movie"}/${encodeURIComponent(streamId)}.json`)
+   .then(j=>(j.streams||[]).map(st=>({addon:a,st})))));
+  tbAll=res.flatMap(r=>r.status==="fulfilled"?r.value:[]);tbQuality="all";
+  if(!tbAll.length){note.textContent="لا توجد مصادر TorBox لهذا العنوان من إضافاتك.";return}
+  note.textContent=`${tbAll.length} مصدر من إضافاتك — اختر الجودة ثم المصدر`;
+  renderTb();
+ }catch(e){note.textContent="تعذر جلب المصادر: "+e.message}
+}
+function renderTb(){
+ const counts={};tbAll.forEach(({st})=>{const q=qualityOf(st);counts[q]=(counts[q]||0)+1});
+ const chips=$("tbChips");chips.replaceChildren();
+ [["all","كل الجودات",tbAll.length],...QUALITIES.filter(q=>counts[q]).map(q=>[q,q,counts[q]])].forEach(([v,label,n])=>{
+  const b=el("button",{type:"button",textContent:`${label} (${n})`,"aria-pressed":String(tbQuality===v),
+   onclick:()=>{tbQuality=v;renderTb()}});chips.append(b)});
+ const box=$("tbStreams");box.replaceChildren();
+ tbAll.filter(({st})=>tbQuality==="all"||qualityOf(st)===tbQuality).forEach(({addon,st})=>{
+  box.append(el("button",{type:"button",className:"streamBtn",
+   textContent:`${qualityOf(st)} · ${addon.manifest.name}\n${st.title||st.name||""}`,
+   onclick:()=>playTb(addon,st)}))});
+}
+async function playTb(addon,st){
+ if(st.url){tbUrl=st.url;const v=$("tbVideo");v.src=st.url;v.hidden=false;$("tbActions").hidden=false;
+  v.play().catch(()=>{});$("tbNote").textContent="يشتغل هنا، أو افتحه في QuantumMPV";return}
+ if(st.infoHash){const key=await rememberedKey();
+  if(!key){toast("سجّل دخولك من أيقونة الحساب وفعّل تذكرني أولًا");return}
+  toast("جارٍ الإضافة إلى TorBox…");
+  try{await addToTorbox(key,st);toast("أُضيف إلى TorBox — تلقاه في صفحتك")}catch(e){toast("فشلت الإضافة: "+e.message)}}
+}
+$("tbQuantum").onclick=()=>{if(tbUrl)location.href="intent:"+tbUrl.replace(/^https?:/,"")+"#Intent;scheme=https;package=com.quantummpv.app;type=video/*;end"};
+$("tbCopy").onclick=async()=>{await navigator.clipboard.writeText(tbUrl);toast("نُسخ الرابط")};
+updatePlayerIframe=()=>{loadTorboxSources()};
+const _syncNote=$("syncNote");if(_syncNote&&$("syncNotePage"))$("syncNotePage").textContent=_syncNote.textContent;
 
 </script>
 </body>
