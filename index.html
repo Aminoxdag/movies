@@ -121,6 +121,11 @@ dialog.addon-dialog::backdrop{background:rgba(0,0,0,.7)}
 .streamBtn:hover{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.08)}
 dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .addon-row:hover{border-color:rgba(16,185,129,.4)}
+
+#addonRows .addon-scroller{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;overflow-x:auto !important}
+#addonRows .addon-card{width:150px !important;min-width:150px !important;max-width:150px !important;flex:0 0 150px !important}
+#addonRows .addon-card img{width:150px !important;height:225px !important;max-width:150px !important}
+@media(max-width:600px){#addonRows .addon-card{width:128px !important;min-width:128px !important;max-width:128px !important;flex-basis:128px !important}#addonRows .addon-card img{width:128px !important;height:192px !important;max-width:128px !important}}
 </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
