@@ -140,7 +140,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 
 #tbCue{position:absolute;inset-inline:4%;text-align:center;pointer-events:none;z-index:3;line-height:1.45;font-weight:700;text-shadow:0 2px 8px #000;white-space:pre-line}
 #tbCue span{padding:2px 10px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#tbSubPanel{position:absolute;inset-inline:10px;bottom:86px;z-index:4;background:rgba(10,12,16,.96);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;color:#fff;display:grid;gap:10px;font-size:13px}
+#tbSubPanel{position:absolute;inset-inline:10px;bottom:76px;max-height:78%;overflow:auto;z-index:4;background:rgba(10,12,16,.96);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;color:#fff;display:grid;gap:10px;font-size:13px}
 #tbSubPanel label{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #tbSubPanel select,#tbSubPanel input[type=color]{background:#10141c;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:38px;padding:4px 8px}
 #tbSubPanel input[type=range]{accent-color:#10b981;flex:1}
@@ -1775,13 +1775,15 @@ function tbEnsureWrap(){
   w.innerHTML=`<button id="tbBig" aria-label="تشغيل">▶</button>
   <div id="tbBar"><input id="tbSeek" type="range" min="0" max="1000" value="0" aria-label="التقدم">
   <div class="tbRow"><button id="tbPlay">▶</button><span id="tbTime">0:00 / 0:00</span>
-  <button id="tbBack10">-10</button><button id="tbFwd10">+10</button>
-  <select id="tbSpeed" aria-label="السرعة"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select>
-  <select id="tbSubs" aria-label="الترجمة"><option value="-1">بدون ترجمة</option></select>
-  <label class="tbRow" style="gap:4px"><button id="tbSubFileBtn" type="button">+ ترجمة</button><input id="tbSubFile" type="file" accept=".srt,.vtt" hidden></label>
-  <button id="tbDelayM">ترجمة -0.5</button><span id="tbDelayVal">0s</span><button id="tbDelayP">+0.5</button>
-  <button id="tbCueSize">حجم الترجمة</button>
-  <button id="tbFull">⛶</button></div></div>`;
+  <span style="flex:1"></span>
+  <button id="tbSubSettingsBtn" title="الترجمة وإعداداتها">💬</button>
+  <button id="tbFull">⛶</button></div></div>
+  <div hidden><select id="tbSpeed"><option value="1" selected>1x</option></select>
+  <select id="tbSubs"><option value="-1">بدون ترجمة</option></select>
+  <button id="tbBack10"></button><button id="tbFwd10"></button>
+  <button id="tbSubFileBtn"></button><input id="tbSubFile" type="file" accept=".srt,.vtt">
+  <button id="tbDelayM"></button><span id="tbDelayVal"></span><button id="tbDelayP"></button>
+  <button id="tbCueSize"></button></div>`;
   const iframe=$("playerIframe");iframe.parentElement.parentElement.insertBefore(w,iframe.parentElement.nextSibling);
   w.append(v);v.removeAttribute("controls");v.style.cssText="";
   const fmt=t=>{if(!isFinite(t))return"0:00";t=Math.floor(t);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
@@ -1866,7 +1868,7 @@ tbEnsureWrap=()=>{
   const cue=el("div",{id:"tbCue"});w.append(cue);
   const panel=el("div",{id:"tbSubPanel",hidden:true});
   panel.innerHTML=`
-  <label>الترجمة <select id="tbCfgTrack"></select></label>
+  <label>إضافة ترجمة من جهازك <button id="tbCfgUpload">+ ملف ترجمة</button></label><label>الترجمة <select id="tbCfgTrack"></select></label><label>سرعة التشغيل <select id="tbCfgSpeed"><option value="0.5">0.5x</option><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
   <label>الموقع <select id="tbCfgPos"><option value="bottom">تحت</option><option value="middle">الوسط</option><option value="top">فوق</option></select></label>
   <label>رفع/تنزيل <input id="tbCfgOffset" type="range" min="-20" max="40" step="1"></label>
   <label>التأخير <span><button id="tbCfgDelayM">-0.5</button> <b id="tbCfgDelayVal"></b> <button id="tbCfgDelayP">+0.5</button></span></label>
@@ -1878,7 +1880,7 @@ tbEnsureWrap=()=>{
   w.append(panel);
   const btn=el("button",{id:"tbSubSettings",textContent:"إعدادات الترجمة"});
   $("tbFull").before(btn);
-  btn.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};
+  btn.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};btn.hidden=true;const sb=document.getElementById("tbSubSettingsBtn");if(sb)sb.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};
   v.addEventListener("timeupdate",tbRenderCue);
   setInterval(()=>{[...v.textTracks].forEach(t=>{if(!t._tbHook){t._tbHook=1;t.addEventListener("cuechange",tbRenderCue)}})},1000);
   const $id=id=>document.getElementById(id);
@@ -1894,7 +1896,7 @@ tbEnsureWrap=()=>{
    [...v.textTracks].forEach(t=>{if(t.cues)[...t.cues].forEach(c=>{c.startTime+=d;c.endTime+=d})});
    tbSaveCfg();tbSyncCfgPanel()};
   $id("tbCfgDelayM").onclick=()=>shift(-0.5);$id("tbCfgDelayP").onclick=()=>shift(0.5);
-  $id("tbCfgTrack").onchange=e=>{const sel=$("tbSubs");sel.value=e.target.value;sel.dispatchEvent(new Event("change"));tbRenderCue()};
+  $id("tbCfgUpload").onclick=()=>$("tbSubFile").click();$id("tbCfgSpeed").onchange=e=>{v.playbackRate=+e.target.value};$id("tbCfgTrack").onchange=e=>{const sel=$("tbSubs");sel.value=e.target.value;sel.dispatchEvent(new Event("change"));tbRenderCue()};
  }
  return w;
 };
