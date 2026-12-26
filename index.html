@@ -1796,7 +1796,7 @@ function tbEnsureWrap(){
   $("tbBack10").onclick=()=>v.currentTime-=10;$("tbFwd10").onclick=()=>v.currentTime+=10;
   $("tbSpeed").onchange=e=>v.playbackRate=+e.target.value;
   $("tbFull").onclick=()=>{const w2=$("tbWrap");document.fullscreenElement?document.exitFullscreen():w2.requestFullscreen?.()};
-  $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"showing":"disabled")};
+  $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"hidden":"disabled")};
   $("tbSubFileBtn").onclick=()=>$("tbSubFile").click();
   $("tbSubFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
    let t=await f.text();
@@ -1816,7 +1816,7 @@ function tbRefreshSubs(){
  const cur=sel.value;sel.replaceChildren(el("option",{value:"-1",textContent:"بدون ترجمة"}));
  [...v.querySelectorAll("track")].forEach((t,i)=>sel.append(el("option",{value:String(i),textContent:t.label||("ترجمة "+(i+1))})));
  if(sel.options.length>1){sel.value=String(sel.options.length-1);
-  [...v.textTracks].forEach((t,i)=>t.mode=i==sel.value?"showing":"disabled")}
+  [...v.textTracks].forEach((t,i)=>t.mode=i==sel.value?"hidden":"disabled")}
 }
 const _tbPlayTop2=tbPlayTop;
 tbPlayTop=url=>{
@@ -1848,7 +1848,7 @@ const tbSubCfg=Object.assign({pos:"bottom",offset:0,color:"#ffffff",bgOpacity:0.
 function tbSaveCfg(){localStorage.setItem("tb.subCfg",JSON.stringify(tbSubCfg));tbRenderCue()}
 function tbRenderCue(){
  const v=$("tbVideo"),cue=$("tbCue");if(!cue)return;
- const track=[...v.textTracks].find(t=>t.mode==="showing");
+ const track=[...v.textTracks].find(t=>t.mode==="hidden"||t.mode==="showing");
  const active=track&&track.activeCues&&track.activeCues[0];
  cue.innerHTML=active?`<span>${active.text.replace(/<[^>]+>/g,"")}</span>`:"";
  const span=cue.querySelector("span");
