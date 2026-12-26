@@ -1503,7 +1503,7 @@ function allCatalogs(){return(addons||[]).flatMap(a=>(a.manifest.catalogs||[])
  .map(c=>({addon:a,cat:c})))}
 function card(addon,m){
  const img=el("img",{src:m.poster||"",alt:"",loading:"lazy"});
- return el("button",{type:"button",className:"card",onclick:()=>openItem(addon,m)},img,
+ return el("button",{type:"button",className:"addon-card",onclick:()=>openItem(addon,m)},img,
   el("div",{className:"t",textContent:m.name||"",dir:"auto"}),
   el("div",{className:"meta",textContent:[m.releaseInfo||m.year||"",m.imdbRating?"★ "+m.imdbRating:""].filter(Boolean).join("  ")}))}
 async function loadRows(){
