@@ -88,7 +88,7 @@ img { -webkit-user-drag: none; }
 }
 
 /* Addons (Stremio/Nuvio) */
-#addonRows .row h2{font-size:20px;font-weight:900;margin:26px 0 12px}
+#addonRows .addon-rowsec h2{font-size:20px;font-weight:900;margin:26px 0 12px}
 #addonRows .addon-scroller{display:flex !important;flex-direction:row;gap:14px;overflow-x:auto;padding-bottom:10px}
 .addon-card{flex:0 0 150px !important;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:#fff}
 .addon-card img{width:150px;height:225px;object-fit:cover;border-radius:18px;background:#10141c;display:block}
@@ -116,7 +116,7 @@ dialog.addon-dialog::backdrop{background:rgba(0,0,0,.7)}
 .addon-card:hover{transform:translateY(-6px) scale(1.02)}
 .addon-card img{border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 40px rgba(0,0,0,.5)}
 .addon-card:hover img{border-color:rgba(16,185,129,.6);box-shadow:0 22px 50px rgba(16,185,129,.25)}
-#addonRows .row h2{background:linear-gradient(90deg,#fff,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+#addonRows .addon-rowsec h2{background:linear-gradient(90deg,#fff,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
 .addon-chips button[aria-pressed=true]{box-shadow:0 8px 24px rgba(16,185,129,.35)}
 .streamBtn:hover{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.08)}
 dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -1509,8 +1509,8 @@ function card(addon,m){
 async function loadRows(){
  const cats=allCatalogs();const rows=$("addonRows");rows.replaceChildren();
   for(const{addon,cat}of cats.slice(0,8)){
-  const sec=el("section",{className:"row"},el("h2",{textContent:addon.manifest.name+" · "+(cat.name||cat.id)+" ("+(cat.type==="series"?"مسلسلات":"أفلام")+")"}));
-  const sc=el("div",{className:"scroller"},el("p",{className:"note",textContent:"جارٍ التحميل…"}));
+  const sec=el("section",{className:"addon-rowsec"},el("h2",{textContent:addon.manifest.name+" · "+(cat.name||cat.id)+" ("+(cat.type==="series"?"مسلسلات":"أفلام")+")"}));
+  const sc=el("div",{className:"addon-scroller"},el("p",{className:"note",textContent:"جارٍ التحميل…"}));
   sec.append(sc);rows.append(sec);
   fetchJSON(`${addonBase(addon.url)}/catalog/${cat.type}/${encodeURIComponent(cat.id)}.json`).then(j=>{
    const metas=j.metas||[];
