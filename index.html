@@ -297,7 +297,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
       </div>
 
       <div class="w-full rounded-3xl overflow-hidden bg-black border border-white/15 shadow-[0_30px_90px_-15px_rgba(0,0,0,0.95),0_0_50px_-15px_rgba(16,185,129,0.18)]">
-        <div style="display:none" class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0a0c10]/95 border-b border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0a0c10]/95 border-b border-white/10">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar drag-scroll">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400 shrink-0 mr-1" data-i18n="servers_label">Servers:</span>
             <div id="serverButtonsRow" class="flex items-center gap-2"></div>
@@ -309,7 +309,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
             </button>
           </div>
         </div>
-        <div class="w-full" style="display:none;position:relative; aspect-ratio:16/9;">
+        <div class="w-full" style="position:relative; aspect-ratio:16/9;">
           <iframe id="playerIframe" title="Stellar player" src="about:blank"
             style="position:absolute; inset:0; width:100%; height:100%; border:0;"
             allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
@@ -318,7 +318,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
       </div>
 
       <div class="p-4 sm:p-6 bg-[#0a0c10]/95">
-<div class="flex items-center gap-3 flex-wrap"><h3 class="text-lg font-black text-white">▶ مصادر TorBox حقي</h3><span class="addon-note" id="tbNote">اختر جودة ومصدرًا من إضافاتك</span></div>
+<div class="flex items-center gap-3 flex-wrap"><h3 class="text-lg font-black text-white">▶ مصادر TorBox (اختياري لمن عنده TorBox)</h3><span class="addon-note" id="tbNote">اختر جودة ومصدرًا من إضافاتك</span></div>
 <video id="tbVideo" controls playsinline preload="metadata" hidden style="width:100%;border-radius:18px;background:#000;max-height:60vh;margin-top:14px"></video>
 <div class="addon-chips" id="tbChips"></div><div id="tbStreams"></div>
 <div class="addon-chips" id="tbActions" hidden><button type="button" id="tbQuantum" class="pri">فتح في QuantumMPV</button><button type="button" id="tbCopy">نسخ الرابط</button></div>
@@ -1685,7 +1685,7 @@ async function playTb(addon,st){
 }
 $("tbQuantum").onclick=()=>{if(tbUrl)location.href="intent:"+tbUrl.replace(/^https?:/,"")+"#Intent;scheme=https;package=com.quantummpv.app;type=video/*;end"};
 $("tbCopy").onclick=async()=>{await navigator.clipboard.writeText(tbUrl);toast("نُسخ الرابط")};
-updatePlayerIframe=()=>{loadTorboxSources()};
+const _origUpd=updatePlayerIframe;updatePlayerIframe=()=>{_origUpd();loadTorboxSources()};
 const _syncNote=$("syncNote");if(_syncNote&&$("syncNotePage"))$("syncNotePage").textContent=_syncNote.textContent;
 
 </script>
