@@ -1,0 +1,17 @@
+{
+  "background_color": "#040406",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "name": "مكتبة TorBox",
+  "scope": "./",
+  "short_name": "TorBox",
+  "start_url": "./",
+  "theme_color": "#040406"
+}

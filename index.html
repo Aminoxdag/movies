@@ -86,6 +86,29 @@ img { -webkit-user-drag: none; }
   #navbar [data-nav="home"],#langToggleBtn{padding:.55rem .65rem;font-size:11px;white-space:nowrap}
   #searchInput{font-size:12px}
 }
+
+/* Addons (Stremio/Nuvio) */
+#addonRows .row h2{font-size:20px;font-weight:900;margin:26px 0 12px}
+.addon-scroller{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
+.addon-card{flex:0 0 150px;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:#fff}
+.addon-card img{width:150px;height:225px;object-fit:cover;border-radius:18px;background:#10141c;display:block}
+.addon-card .t{font-weight:700;font-size:14px;line-height:1.4;padding:8px 2px 0;overflow-wrap:anywhere}
+.addon-meta{color:#9ca3af;font-size:13px;padding:2px}
+.addon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
+.addon-grid .addon-card{flex:none}.addon-grid .addon-card img{width:100%;height:auto;aspect-ratio:2/3}
+.addon-chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.addon-chips button,.addon-btn{cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700}
+.addon-chips button[aria-pressed=true],.addon-btn.pri{background:#10b981;color:#000;border-color:transparent}
+.addon-row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 16px;margin-top:8px;color:#fff}
+.addon-row small{color:#9ca3af;display:block}
+dialog.addon-dialog{border:1px solid rgba(255,255,255,.12);background:#10141c;color:#fff;border-radius:26px;max-width:min(680px,94vw);width:100%;max-height:88vh;overflow:auto}
+dialog.addon-dialog::backdrop{background:rgba(0,0,0,.7)}
+.addon-dh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.streamBtn{display:block;width:100%;text-align:start;margin-top:8px;border-radius:16px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;padding:12px 16px}
+.addon-note{color:#9ca3af;line-height:1.7}
+#addonToast{position:fixed;bottom:24px;inset-inline:16px;z-index:80;background:#10141c;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px 18px;text-align:center;color:#fff}
+.addon-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;color:#fff;min-height:48px}
+@media(max-width:600px){.addon-card{flex-basis:128px}.addon-card img{width:128px;height:192px}}
 </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
@@ -106,7 +129,7 @@ img { -webkit-user-drag: none; }
             class="w-full transition-all duration-300 bg-white/[0.06] hover:bg-white/[0.09] focus:bg-[#10141c] text-xs sm:text-sm text-white placeholder-gray-400 rounded-2xl ltr:pl-11 ltr:pr-4 rtl:pr-11 rtl:pl-4 py-2.5 sm:py-3 border border-white/10 focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-400/15 focus:outline-none text-center focus:text-start" />
         </div>
       </div>
-      <div class="col-span-3 flex items-center justify-end">
+      <div class="col-span-3 flex items-center justify-end gap-2"><a href="my-torbox/" title="حسابي ومكتبة TorBox" aria-label="حسابي" class="flex items-center justify-center w-11 h-11 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-lg transition-all active:scale-95">👤</a>
         <button id="langToggleBtn" onclick="toggleLanguage()" title="Switch Language / تغيير اللغة"
           class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-gray-100 font-bold text-xs sm:text-sm transition-all active:scale-95">
           <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i><span id="langLabel">العربية</span>
@@ -177,6 +200,21 @@ img { -webkit-user-drag: none; }
           <div class="flex-1 h-px bg-white/10"></div>
         </div>
         <div id="tpdbRows" class="space-y-14 mt-8"></div>
+        <div class="mt-16">
+          <div class="flex items-center gap-4"><h2 class="text-2xl sm:text-3xl font-black text-white shrink-0">🧩 الإضافات</h2><div class="flex-1 h-px bg-white/10"></div></div>
+          <p class="addon-note" id="syncNote"></p>
+          <div class="flex flex-col sm:flex-row gap-3 mt-4">
+            <input id="addonSearch" type="search" placeholder="ابحث في الإضافات (مثال BLACKED)" class="addon-input" aria-label="بحث الإضافات">
+          </div>
+          <div id="addonRows"></div>
+          <section id="results" hidden><h2 id="resultsTitle" class="text-xl font-black text-white mt-8"></h2><div class="addon-grid" id="resultsGrid"></div><p class="addon-note" id="resultsNote"></p></section>
+          <section id="addonsSection" class="mt-10">
+            <form id="addonInstall"><label class="block text-gray-400 text-sm mb-2">رابط إضافة Stremio / Nuvio (manifest.json)<input id="addonUrl" type="url" dir="ltr" placeholder="https://…/manifest.json" required class="addon-input mt-2"></label>
+            <button class="addon-btn pri">تثبيت الإضافة</button> <button type="button" class="addon-btn" id="updateAddons">تحديث الإضافات</button></form>
+            <div id="installedAddons"></div>
+          </section>
+        </div>
+
       </div>
     </div>
   </section>
@@ -1372,6 +1410,204 @@ function observeReveals() {
   updateNavbar();
   loadHomeView();
 })();
+</script>
+
+<dialog id="itemBox" class="addon-dialog"><div class="addon-dh"><h2 id="aTitle" dir="auto"></h2><button type="button" data-close aria-label="إغلاق" class="addon-btn">✕</button></div>
+<p id="aDesc" class="addon-note"></p><select id="episodes" aria-label="اختر الحلقة" hidden class="addon-input"></select>
+<div class="addon-chips" id="qualityChips"></div><div id="streams"></div></dialog>
+<dialog id="player" class="addon-dialog"><div class="addon-dh"><h2 id="pTitle" dir="auto"></h2><button type="button" data-close aria-label="إغلاق" class="addon-btn">✕</button></div>
+<video id="video" controls playsinline preload="metadata" style="width:100%;border-radius:18px;background:#000;max-height:60vh"></video><p id="pMsg" class="addon-note"></p>
+<div class="addon-chips"><button type="button" id="quantum" class="pri">فتح في QuantumMPV</button><button type="button" id="copyUrl">نسخ الرابط</button></div></dialog>
+<div id="addonToast" role="status" hidden></div>
+<script>
+
+"use strict";
+const $=i=>document.getElementById(i);
+const API="https://torbox-api.aminox-dag.workers.dev/v1/api";
+const SB="https://oudxovsweylsqzeymsfl.supabase.co",SBK="sb_publishable_V7lGGayjkJAAZ_laJ8JEuw_17Kfjoun";
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let addons=store.get("tbx.addons")||null,curMeta=null,allStreams=[],quality="all",curUrl="",curTitle="",tt;
+function toast(m){const t=$("addonToast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4200)}
+function el(tag,props={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="className")n.className=v;else if(k.startsWith("on"))n[k]=v;else if(k in n)n[k]=v;else n.setAttribute(k,v)}for(const k of kids)if(k!=null)n.append(k);return n}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("player").addEventListener("close",()=>{const v=$("video");v.pause();v.removeAttribute("src");v.load()});
+const addonBase=u=>u.replace(/\/manifest\.json.*$/,"");
+const resNames=m=>(m.resources||[]).map(r=>typeof r==="string"?r:r.name);
+async function fetchJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+let sbSession=store.get("tbx.sbSession");
+async function sbToken(){
+ if(!sbSession)return null;
+ const r=await fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.access_token){sbSession=null;store.del("tbx.sbSession");return null}
+ sbSession={refresh_token:j.refresh_token,user_id:j.user.id,email:sbSession.email};store.set("tbx.sbSession",sbSession);
+ return j.access_token}
+async function syncPull(){
+ const token=await sbToken();
+ if(!token){$("syncNote").textContent="إضافاتك محفوظة على هذا الجهاز. سجّل دخولك بحسابك الخادمي من أيقونة الحساب عشان تنحفظ إضافاتك في حسابك وما تنحذف أبدًا.";return}
+ try{const r=await fetch(SB+"/rest/v1/torbox_vaults?select=addons&user_id=eq."+sbSession.user_id,{headers:{apikey:SBK,Authorization:"Bearer "+token}});
+  const rows=await r.json().catch(()=>[]);
+  const server=rows[0]?.addons||[];
+  if(server.length){const merged=[...server];
+   for(const a of addons||[])if(!merged.some(x=>x.url===a.url))merged.push(a);
+   addons=merged;store.set("tbx.addons",addons);
+   if(merged.length!==server.length)await syncPush(token);
+  }else if((addons||[]).length)await syncPush(token);
+  $("syncNote").textContent="إضافاتك محفوظة في حسابك الخادمي ("+(sbSession.email||"")+") وتتزامن تلقائيًا.";
+ }catch{$("syncNote").textContent="تعذّرت مزامنة الإضافات مع حسابك الآن؛ نسختك على الجهاز محفوظة."}}
+async function syncPush(token){
+ token=token||await sbToken();if(!token)return;
+ try{await fetch(SB+"/rest/v1/torbox_vaults?user_id=eq."+sbSession.user_id,{method:"PATCH",
+  headers:{apikey:SBK,Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:"return=minimal"},
+  body:JSON.stringify({addons:addons||[],updated_at:new Date().toISOString()})})}catch{}}
+async function installAddon(url,quiet){
+ url=url.trim().replace(/^stremio:\/\//,"https://");
+ if(!/^https:\/\//i.test(url))throw Error("الصق رابط https ينتهي بـ manifest.json");
+ if(!/manifest\.json($|\?)/.test(url))url=url.replace(/\/?$/,"/manifest.json");
+ const m=await fetchJSON(url);
+ if(!m||!m.name||!m.resources)throw Error("هذا الرابط ليس إضافة Stremio صالحة");
+ addons=(addons||[]).filter(a=>a.url!==url);addons.push({url,manifest:m});
+ store.set("tbx.addons",addons);await syncPush();renderInstalled();loadRows();
+ if(!quiet)toast("تم تثبيت "+m.name);return m}
+async function updateAddons(manual){
+ let changed=0;
+ for(const a of addons||[]){try{const m=await fetchJSON(a.url);
+  if(JSON.stringify(m)!==JSON.stringify(a.manifest)){a.manifest=m;changed++}}catch{}}
+ if(changed){store.set("tbx.addons",addons);await syncPush();renderInstalled();loadRows()}
+ if(manual)toast(changed?"تم تحديث "+changed+" إضافة":"إضافاتك محدّثة");
+ return changed}
+function renderInstalled(){
+ $("installedAddons").replaceChildren(...(addons||[]).map(a=>
+  el("div",{className:"addonRow"},el("div",{},el("b",{textContent:a.manifest.name}),
+   el("small",{textContent:(a.manifest.version?"v"+a.manifest.version+" · ":"")+resNames(a.manifest).join(" · ")})),
+   el("button",{type:"button",textContent:"حذف",onclick:async()=>{addons=addons.filter(x=>x!==a);store.set("tbx.addons",addons);await syncPush();renderInstalled();loadRows()}}))))}
+function allCatalogs(){return(addons||[]).flatMap(a=>(a.manifest.catalogs||[])
+ .filter(c=>!(c.extraRequired||[]).length&&!(c.extra||[]).some(e=>e.isRequired))
+ .map(c=>({addon:a,cat:c})))}
+function card(addon,m){
+ const img=el("img",{src:m.poster||"",alt:"",loading:"lazy"});
+ return el("button",{type:"button",className:"card",onclick:()=>openItem(addon,m)},img,
+  el("div",{className:"t",textContent:m.name||"",dir:"auto"}),
+  el("div",{className:"meta",textContent:[m.releaseInfo||m.year||"",m.imdbRating?"★ "+m.imdbRating:""].filter(Boolean).join("  ")}))}
+async function loadRows(){
+ const cats=allCatalogs();const rows=$("addonRows");rows.replaceChildren();
+  for(const{addon,cat}of cats.slice(0,8)){
+  const sec=el("section",{className:"row"},el("h2",{textContent:addon.manifest.name+" · "+(cat.name||cat.id)+" ("+(cat.type==="series"?"مسلسلات":"أفلام")+")"}));
+  const sc=el("div",{className:"scroller"},el("p",{className:"note",textContent:"جارٍ التحميل…"}));
+  sec.append(sc);rows.append(sec);
+  fetchJSON(`${addonBase(addon.url)}/catalog/${cat.type}/${encodeURIComponent(cat.id)}.json`).then(j=>{
+   const metas=j.metas||[];
+   sc.replaceChildren(...metas.slice(0,30).map(m=>card(addon,m)));
+          }).catch(()=>sc.replaceChildren(el("p",{className:"note",textContent:"تعذّر تحميل هذا الكتالوج."})))}}
+let searchT;$("addonSearch").oninput=()=>{clearTimeout(searchT);searchT=setTimeout(doSearch,450)};
+async function doSearch(){
+ const q=$("addonSearch").value.trim();
+ if(!q){$("results").hidden=true;$("addonRows").hidden=false;return}
+ $("addonRows").hidden=true;$("results").hidden=false;
+ $("resultsTitle").textContent="نتائج البحث عن «"+q+"»";$("resultsNote").textContent="جارٍ البحث…";
+ const targets=(addons||[]).flatMap(a=>(a.manifest.catalogs||[]).map(c=>({addon:a,cat:c})));
+ const searchable=c=>(c.extraSupported||[]).includes("search")||(c.extra||[]).some(e=>e.name==="search");
+ const res=await Promise.allSettled(targets.map(async({addon,cat})=>{
+  const base=`${addonBase(addon.url)}/catalog/${cat.type}/${encodeURIComponent(cat.id)}`;
+  if(searchable(cat)){try{const j=await fetchJSON(base+"/search="+encodeURIComponent(q)+".json");
+    if((j.metas||[]).length)return j.metas.map(m=>({addon,m}))}catch{}}
+  const found=[];
+  for(let skip=0;skip<500;skip+=100){
+   const j=await fetchJSON(base+(skip?"/skip="+skip:"")+".json").catch(()=>null);
+   const metas=j?.metas||[];if(!metas.length)break;
+   found.push(...metas.filter(m=>(m.name||"").toLowerCase().includes(q.toLowerCase())));
+   if(metas.length<100)break}
+  return found.map(m=>({addon,m}))}));
+ const items=res.flatMap(r=>r.status==="fulfilled"?r.value:[]);
+ const seen=new Set(),uniq=items.filter(({m})=>!seen.has(m.type+m.id)&&seen.add(m.type+m.id));
+ $("resultsGrid").replaceChildren(...uniq.map(({addon,m})=>card(addon,m)));
+ $("resultsNote").textContent=uniq.length?"":"لا توجد نتائج. ملاحظة: إضافات المصادر فقط (stream) ما عندها بحث؛ البحث يجي من إضافات الكتالوج."}
+async function openItem(addon,m){
+ curMeta={addon,meta:m};$("aTitle").textContent=m.name||"";$("aDesc").textContent=m.description||"";
+ $("streams").replaceChildren(el("p",{className:"note",textContent:"جارٍ جلب المصادر…"}));
+ $("qualityChips").replaceChildren();$("episodes").hidden=true;$("itemBox").showModal();
+ let meta=m;
+ try{const ma=(addons||[]).find(a=>resNames(a.manifest).includes("meta")&&(a.manifest.types||[]).includes(m.type));
+  if(ma){const j=await fetchJSON(`${addonBase(ma.url)}/meta/${m.type}/${encodeURIComponent(m.id)}.json`);if(j.meta)meta=j.meta}}catch{}
+ curMeta.meta=meta;$("aDesc").textContent=meta.description||m.description||"";
+ const vids=meta.videos||[];
+ if(m.type==="series"&&vids.length){const sel=$("episodes");sel.hidden=false;
+  sel.replaceChildren(...vids.map(v=>el("option",{value:v.id,textContent:`S${v.season??"?"} E${v.episode??"?"} ${v.title||v.name||""}`})));
+  sel.onchange=()=>loadStreams(m.type,sel.value);loadStreams(m.type,sel.value);
+ }else loadStreams(m.type,m.id)}
+function streamQuality(st){
+ const t=((st.name||"")+" "+(st.title||st.description||"")).toLowerCase();
+ if(/2160|4k|uhd/.test(t))return"4K";
+ if(/1440|2k/.test(t))return"1440p";
+ if(/1080/.test(t))return"1080p";
+ if(/720/.test(t))return"720p";
+ if(/480|576/.test(t))return"480p";
+ if(/360|240/.test(t))return"360p";
+ return"أخرى"}
+async function loadStreams(type,id){
+ const box=$("streams");box.replaceChildren(el("p",{className:"note",textContent:"جارٍ جلب المصادر…"}));
+ const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("stream")
+  &&(a.manifest.types||[]).includes(type)
+  &&(!(a.manifest.idPrefixes||[]).length||a.manifest.idPrefixes.some(p=>id.startsWith(p))));
+ if(!providers.length){box.replaceChildren(el("p",{className:"note",textContent:"لا توجد إضافة مصادر مثبتة لهذا النوع. ثبّت إضافة stream مثل Torrentio برابط manifest.json."}));return}
+ const res=await Promise.allSettled(providers.map(a=>fetchJSON(`${addonBase(a.url)}/stream/${type}/${encodeURIComponent(id)}.json`)));
+ allStreams=res.flatMap((r,i)=>r.status==="fulfilled"?(r.value.streams||[]).map(st=>({...st,provider:providers[i].manifest.name,q:streamQuality(st)})):[]);
+ quality="all";renderStreams()}
+function renderStreams(){
+ const order=["all","4K","1440p","1080p","720p","480p","360p","أخرى"];
+ const counts={};for(const st of allStreams)counts[st.q]=(counts[st.q]||0)+1;
+ $("qualityChips").replaceChildren(...order.filter(q=>q==="all"||counts[q]).map(q=>
+  el("button",{type:"button",ariaPressed:String(quality===q),
+   textContent:(q==="all"?"كل الجودات":q)+" ("+(q==="all"?allStreams.length:counts[q])+")",
+   onclick:()=>{quality=q;renderStreams()}})));
+ const list=quality==="all"?allStreams:allStreams.filter(st=>st.q===quality);
+ if(!list.length){$("streams").replaceChildren(el("p",{className:"note",textContent:"لا توجد مصادر متاحة من الإضافات المثبتة."}));return}
+ $("streams").replaceChildren(...list.map(st=>{
+  const label=[st.name,st.title||st.description].filter(Boolean).join("\n")||"مصدر";
+  return el("button",{type:"button",className:"streamBtn",textContent:"▶ "+label+"\n"+st.provider,onclick:()=>playStream(st)})}))}
+function deviceDb(){return new Promise((res,rej)=>{const r=indexedDB.open("tbx.device",1);
+ r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("vault"))r.result.createObjectStore("vault")};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function rememberedKey(){
+ try{const db=await deviceDb();
+  const v=await new Promise((res,rej)=>{const tx=db.transaction("vault","readonly"),rq=tx.objectStore("vault").get("api-key");
+   let val=null;rq.onsuccess=()=>val=rq.result||null;tx.oncomplete=()=>{db.close();res(val)};tx.onerror=()=>rej(tx.error)});
+  if(!v)return"";
+  const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un(v.i)},v.k,un(v.d)))}catch{return""}}
+async function playStream(st){
+ const title=curMeta?.meta?.name||"";
+ if(st.url){$("itemBox").close();curUrl=st.url;curTitle=title;
+  $("pTitle").textContent=title;$("pMsg").textContent="";
+  const v=$("video");v.src=st.url;$("player").showModal();v.play().catch(()=>{});return}
+ if(st.infoHash){
+  const key=await rememberedKey();
+  if(!key){toast("سجّل دخولك من أيقونة الحساب وفعّل تذكرني عشان أضيف التورنت إلى TorBox");return}
+  const magnet="magnet:?xt=urn:btih:"+st.infoHash+"&dn="+encodeURIComponent(st.behaviorHints?.filename||title);
+  const f=new FormData;f.append("magnet",magnet);f.append("as_queued",false);
+  try{const r=await fetch(API+"/torrents/createtorrent",{method:"POST",headers:{Authorization:"Bearer "+key},body:f});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||j.success===false)throw Error(j.detail||j.error||"رفض TorBox الطلب");
+   toast("تمت إضافة التورنت إلى TorBox — تلقاه في صفحتك");$("itemBox").close()}
+  catch(e){toast(e.message||"تعذّرت الإضافة")}return}
+ toast("هذا المصدر غير مدعوم هنا")}
+$("quantum").onclick=()=>{
+ if(!curUrl)return;
+ if(/Android/i.test(navigator.userAgent))
+  location.href="intent:"+curUrl.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.quantummpv.app;type=video/*;S.title="+encodeURIComponent(curTitle)+";end";
+ else open(curUrl,"_blank","noopener")};
+$("copyUrl").onclick=async()=>{try{await navigator.clipboard.writeText(curUrl);toast("تم نسخ الرابط")}catch{toast("تعذّر النسخ")}};
+$("addonInstall").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{await installAddon($("addonUrl").value);$("addonUrl").value=""}
+ catch(x){toast("تعذّر التثبيت: "+x.message)}finally{b.disabled=false}};
+$("updateAddons").onclick=async e=>{e.currentTarget.disabled=true;await updateAddons(true);e.currentTarget.disabled=false};
+(async()=>{
+ await syncPull();
+ if(addons===null){addons=[];try{await installAddon("https://v3-cinemeta.strem.io/manifest.json",true)}catch{}}
+ renderInstalled();loadRows();
+ updateAddons(false);
+})();
+
 </script>
 </body>
 </html>
