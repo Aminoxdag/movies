@@ -89,8 +89,8 @@ img { -webkit-user-drag: none; }
 
 /* Addons (Stremio/Nuvio) */
 #addonRows .row h2{font-size:20px;font-weight:900;margin:26px 0 12px}
-.addon-scroller{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
-.addon-card{flex:0 0 150px;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:#fff}
+#addonRows .addon-scroller{display:flex !important;flex-direction:row;gap:14px;overflow-x:auto;padding-bottom:10px}
+.addon-card{flex:0 0 150px !important;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:#fff}
 .addon-card img{width:150px;height:225px;object-fit:cover;border-radius:18px;background:#10141c;display:block}
 .addon-card .t{font-weight:700;font-size:14px;line-height:1.4;padding:8px 2px 0;overflow-wrap:anywhere}
 .addon-meta{color:#9ca3af;font-size:13px;padding:2px}
@@ -100,7 +100,7 @@ img { -webkit-user-drag: none; }
 .addon-chips button,.addon-btn{cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700}
 .addon-chips button[aria-pressed=true],.addon-btn.pri{background:#10b981;color:#000;border-color:transparent}
 .addon-row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:12px 16px;margin-top:8px;color:#fff}
-.addon-row small{color:#9ca3af;display:block}
+.addon-row small{color:#9ca3af;display:block;margin-top:2px}
 dialog.addon-dialog{border:1px solid rgba(255,255,255,.12);background:#10141c;color:#fff;border-radius:26px;max-width:min(680px,94vw);width:100%;max-height:88vh;overflow:auto}
 dialog.addon-dialog::backdrop{background:rgba(0,0,0,.7)}
 .addon-dh{display:flex;justify-content:space-between;align-items:center;gap:12px}
