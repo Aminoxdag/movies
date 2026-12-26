@@ -127,6 +127,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 #addonRows .addon-card img{width:150px !important;height:225px !important;max-width:150px !important}
 @media(max-width:600px){#addonRows .addon-card{width:128px !important;min-width:128px !important;max-width:128px !important;flex-basis:128px !important}#addonRows .addon-card img{width:128px !important;height:192px !important;max-width:128px !important}}
 </style>
+<link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
 
@@ -1651,7 +1652,7 @@ async function loadTorboxSources(){
   const {id,type,season,episode}=state.player;
   const ext=await tmdb(`/${type}/${id}/external_ids`);
   const imdb=ext.imdb_id;if(!imdb)throw new Error("لا يوجد IMDb ID لهذا العنوان");
-  const streamId=type==="tv"?`${imdb}:${season}:${episode}`:imdb;
+  const streamId=type==="tv"?`${imdb}:${season}:${episode}`:imdb;window._tbSub={type:type==="tv"?"series":"movie",id:streamId};
   const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("stream")&&(!a.manifest.types||a.manifest.types.includes(type==="tv"?"series":"movie")));
   if(!providers.length){note.textContent="لا توجد إضافة مصادر مثبتة. افتح «إضافاتي» وثبّت Torrentio أو TPB.";return}
   const res=await Promise.allSettled(providers.map(a=>
@@ -1714,6 +1715,38 @@ closePlayer=()=>{tbStop(true);_closePlayer()};
 const _switchView=switchView;
 switchView=name=>{if(name!=="player")tbStop(true);_switchView(name)};
 
+/* In-site web player (Plyr) + subtitle addons */
+let tbPlyr=null,tbHls=null;
+async function loadTbSubtitles(v){
+ const info=window._tbSub;if(!info)return;
+ const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("subtitles"));
+ for(const a of providers){
+  try{const j=await fetchJSON(`${addonBase(a.url)}/subtitles/${info.type}/${encodeURIComponent(info.id)}.json`);
+   for(const sub of (j.subtitles||[]).slice(0,20)){
+    if(!sub.url)continue;
+    let src=sub.url;
+    if(/\.srt(\?|$)/i.test(src)){try{const t=await (await fetch(src)).text();
+      const vtt="WEBVTT\n\n"+t.replace(/\r+/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
+      src=URL.createObjectURL(new Blob([vtt],{type:"text/vtt"}))}catch{continue}}
+    const tr=document.createElement("track");tr.kind="captions";
+    tr.label=(sub.lang||"sub")+" · "+a.manifest.name;tr.srclang=(sub.lang||"und").slice(0,2);tr.src=src;
+    v.append(tr)}}catch{}}
+}
+const _tbPlayTop=tbPlayTop;
+tbPlayTop=url=>{
+ _tbPlayTop(url);const v=$("tbVideo");
+ v.querySelectorAll("track").forEach(t=>t.remove());
+ if(tbHls){tbHls.destroy();tbHls=null}
+ if(/\.m3u8(\?|$)/i.test(url)&&window.Hls&&Hls.isSupported()){
+  tbHls=new Hls();tbHls.loadSource(url);tbHls.attachMedia(v)}
+ loadTbSubtitles(v).then(()=>{if(tbPlyr)tbPlyr.destroy();
+  if(window.Plyr)tbPlyr=new Plyr(v,{captions:{active:true,update:true},controls:["play-large","play","progress","current-time","duration","mute","volume","captions","settings","fullscreen"]})});
+};
+const _tbStop=tbStop;
+tbStop=(restore=true)=>{if(tbHls){tbHls.destroy();tbHls=null}
+ if(tbPlyr){tbPlyr.destroy();tbPlyr=null}_tbStop(restore)};
+
 </script>
+<script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script><script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 </body>
 </html>
