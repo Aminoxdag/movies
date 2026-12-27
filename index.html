@@ -395,7 +395,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
   </div>
 </div>
 
-<script src="links.js?v=20261224-4kfix"></script>
+<script src="links.js?v=20261227-mail1"></script>
 <script>
 /* ===================== CONFIG & STATE ===================== */
 const TMDB_API_KEY = "cd3b6423942bf33152a794b67db18bbb";
@@ -635,6 +635,8 @@ const tp = { studio:'all', query:'', page:1, more:false, items:[], token:0, link
   ids:{ 'Vixen':3372, 'Blacked':200, 'Blacked Raw':202, 'Tushy':3417, 'Tushy Raw':247,
         'Deeper':3373, 'Slayed':6103, 'Milfy':20082, 'HussiePass':2370, 'See Him Fuck':3391 } };
 const tpHasLink = x => typeof FILEDITCH !== 'undefined' && !!(FILEDITCH[x.id] || (typeof FILESTER !== 'undefined' && FILESTER[x.id]));
+const tpFilesterUrl = v => /^https?:\/\//i.test(v || '') ? v : 'https://filester.me/d/' + v;
+const tpLinkIds = () => [...new Set([...Object.keys(typeof FILEDITCH !== 'undefined' ? FILEDITCH : {}), ...Object.keys(typeof FILESTER !== 'undefined' ? FILESTER : {})])];
 const tpNorm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g,'');
 const tpUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const tpImg = x => tpUrl(x.background?.large || x.background?.full || x.poster || x.image || x.posters?.large);
@@ -689,10 +691,10 @@ async function tpdbLoad(reset) {
   if (reset) { tp.items = []; document.getElementById('tpdbGrid').innerHTML = ''; }
   more.classList.add('hidden');
   status.textContent = isAr() ? 'جارٍ التحميل…' : 'Loading…';
-  // With-link filter: links only exist for BLACKED/BLACKEDraw, so in "all" view
-  // query just those two instead of bursting every studio page by page.
+  // With-link filter: links exist for BLACKED/BLACKEDraw plus a few Deeper/Tushy/Wifey films,
+  // so in "all" view query just those studios instead of bursting every studio page by page.
   const names = tp.studio === 'all'
-    ? (tp.linkOnly ? ['Blacked', 'Blacked Raw'] : TPDB_STUDIOS)
+    ? (tp.linkOnly ? ['Blacked', 'Blacked Raw', 'Deeper', 'Tushy', 'Wifey'] : TPDB_STUDIOS)
     : [tp.studio];
   let cur = page, fresh = [], failed = null, hasMore = false;
   for (let attempt = 0; attempt < (tp.linkOnly ? 10 : 1); attempt++) {
@@ -724,7 +726,7 @@ async function tpdbLoad(reset) {
   tp.more = hasMore;
   document.getElementById('tpdbGrid').insertAdjacentHTML('beforeend', fresh.map(x => tpCard(x, true)).join(''));
   status.textContent = !tp.items.length
-    ? (tp.linkOnly ? (isAr() ? 'لا أفلام برابط هنا — الروابط لأفلام BLACKED وBLACKEDraw، جرّب أحد التبويبين أو «المزيد»' : 'No linked films here — links cover BLACKED and BLACKEDraw; try those tabs or Load more') : t('no_results'))
+    ? (tp.linkOnly ? (isAr() ? 'لا أفلام برابط هنا — الروابط لأفلام BLACKED وBLACKEDraw وDeeper وTushy وWifey، جرّب أحد التبويبات أو «المزيد»' : 'No linked films here — links cover BLACKED, BLACKEDraw, Deeper, Tushy and Wifey; try those tabs or Load more') : t('no_results'))
     : failed ? (isAr() ? 'تعذر تحميل بعض الاستوديوهات' : 'Some studios failed to load') : '';
   more.classList.toggle('hidden', !tp.more);
 }
@@ -732,7 +734,7 @@ async function tpdbLoad(reset) {
 function tpdbChrome() {
   document.getElementById('tpdbTitle').textContent = isAr() ? 'أفلام +18' : '18+ Movies';
   document.getElementById('tpdbMore').textContent = t('load_more');
-  const linkCount = typeof FILEDITCH !== 'undefined' ? Object.keys(FILEDITCH).length : 0;
+  const linkCount = tpLinkIds().length;
   document.getElementById('tpdbStudios').innerHTML =
     `<button onclick="tpToggleLink()" class="glass-tab shrink-0 px-4 py-2 rounded-xl border text-xs font-extrabold ${tp.linkOnly ? 'bg-emerald-500 text-black border-emerald-400' : 'text-emerald-300 border-emerald-500/40'}">▶ ${isAr() ? 'برابط فقط' : 'With link only'} (${linkCount.toLocaleString(isAr() ? 'ar-EG' : 'en-US')})</button>`
     + `<button onclick="tpRandomLink(this)" class="glass-tab shrink-0 px-4 py-2 rounded-xl border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">🎲 ${isAr() ? 'فيلم عشوائي من روابطي' : 'Random from my links'}</button>`
@@ -745,7 +747,7 @@ function tpToggleLink() { tp.linkOnly = !tp.linkOnly; tpdbChrome(); tpdbLoad(tru
 
 async function tpRandomLink(btn) {
   if (typeof FILEDITCH === 'undefined') return;
-  const ids = Object.keys(FILEDITCH);
+  const ids = tpLinkIds();
   if (!ids.length) return;
   const label = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '🎲 …'; }
@@ -774,7 +776,7 @@ function tpCard(x, grid = false) {
   return `<div onclick="tpdbOpen('${esc(x.id)}')" title="${esc(x.title)}"
       class="clean-poster-card relative ${size} rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer">
       <img src="${esc(tpPoster(x))}" alt="${esc(x.title)}" loading="lazy" draggable="false" referrerpolicy="no-referrer" class="w-full aspect-[2/3] object-cover block"
-           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold"> ' + (isAr() ? '▶ تشغيل هنا' : '▶ Play here') + '</span>' : ''}${has4K ? '<a href="https://filester.me/d/' + esc(FILESTER4K[x.id]) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Filester 4K" class="absolute top-2 start-2 px-3.5 py-2 rounded-xl bg-amber-400 text-black text-sm font-extrabold shadow-lg shadow-black/50 border-2 border-black/30 active:scale-95">4K ↗</a>' : ''}</div>`;
+           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold"> ' + (isAr() ? '▶ تشغيل هنا' : '▶ Play here') + '</span>' : ''}${has4K ? (Array.isArray(FILESTER4K[x.id]) ? FILESTER4K[x.id] : [FILESTER4K[x.id]]).map((v,i,arr) => '<a href="' + esc(tpFilesterUrl(v)) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Filester 4K' + (arr.length>1?' '+(i+1):'') + '" class="absolute start-2 px-3.5 py-2 rounded-xl bg-amber-400 text-black text-sm font-extrabold shadow-lg shadow-black/50 border-2 border-black/30 active:scale-95" style="top:' + (8+i*44) + 'px">4K' + (arr.length>1?' '+(i+1):'') + ' ↗</a>').join('') : ''}</div>`;
 }
 
 let tpRowsToken = 0;
@@ -882,8 +884,8 @@ function tpdbOpen(id) {
     const pill = 'shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-bold bg-white/[0.06] hover:bg-white/[0.12] text-gray-200 border border-white/10';
     bar.innerHTML =
       (fdUrl ? `<button data-tpbtn="play" onclick="tpPlayHere('${esc(x.id)}')" class="shrink-0 px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-black shadow-md shadow-emerald-500/25">▶ ${isAr() ? 'تشغيل هنا' : 'Play here'} · Fileditch</button>` : '')
-      + (fs4k ? `<a data-tpbtn="filester4k" href="https://filester.me/d/${esc(fs4k)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Filester 4K ↗</a>` : '')
-      + (fsCode ? `<a data-tpbtn="filester" href="https://filester.me/d/${esc(fsCode)}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester ↗</a>` : '')
+      + (fs4k ? (Array.isArray(fs4k) ? fs4k : [fs4k]).map((v,i,arr) => `<a data-tpbtn="filester4k" href="${esc(tpFilesterUrl(v))}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Filester 4K${arr.length>1 ? ' ' + (isAr() ? 'جزء ' : 'Part ') + (i+1) : ''} ↗</a>`).join('') : '')
+      + (fsCode ? `<a data-tpbtn="filester" href="${esc(tpFilesterUrl(fsCode))}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester ↗</a>` : '')
       + (fdUrl ? `<a data-tpbtn="fileditch" href="${esc(fdUrl)}" target="_blank" rel="noopener noreferrer" class="${pill}">Fileditch ↗</a>` : '');
   }
   const trailer = tpUrl(x.trailer), link = tpUrl(x.url);
