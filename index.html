@@ -127,26 +127,6 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 #addonRows .addon-card img{width:150px !important;height:225px !important;max-width:150px !important}
 @media(max-width:600px){#addonRows .addon-card{width:128px !important;min-width:128px !important;max-width:128px !important;flex-basis:128px !important}#addonRows .addon-card img{width:128px !important;height:192px !important;max-width:128px !important}}
 
-/* Custom site player */
-#tbWrap{position:relative;background:#000;aspect-ratio:16/9}
-#tbWrap video{width:100%;height:100%;display:block;background:#000;position:relative;z-index:0}
-#tbWrap video::cue{font-size:var(--cueSize,22px);background:rgba(0,0,0,.75);color:#fff}
-#tbBar{position:absolute;z-index:5;inset-inline:0;bottom:0;padding:10px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;gap:8px}
-#tbSeek{width:100%;accent-color:#10b981}
-.tbRow{display:flex;align-items:center;gap:10px;color:#fff;font-size:13px;flex-wrap:wrap}
-.tbRow button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:44px;min-height:40px;padding:6px 10px;cursor:pointer;font-weight:700}
-.tbRow select{background:#10141c;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:40px;max-width:180px}
-#tbBig{position:absolute;z-index:2;inset:0;display:grid;place-items:center;background:none;border:0;color:#fff;font-size:64px;cursor:pointer;text-shadow:0 4px 30px #000}
-
-#tbCue{position:absolute;inset-inline:4%;text-align:center;pointer-events:none;z-index:3;line-height:1.45;font-weight:700;text-shadow:0 2px 8px #000;white-space:pre-line}
-#tbCue span{padding:2px 10px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#tbSubPanel[hidden]{display:none !important}
-#tbWrap[hidden]{display:none !important}
-#tbSubPanel{position:absolute;inset-inline:10px;bottom:76px;max-height:78%;overflow:auto;z-index:4;background:rgba(10,12,16,.96);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;color:#fff;display:grid;gap:10px;font-size:13px}
-#tbSubPanel label{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#tbSubPanel select,#tbSubPanel input[type=color]{background:#10141c;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;min-height:38px;padding:4px 8px}
-#tbSubPanel input[type=range]{accent-color:#10b981;flex:1}
-#tbSubPanel button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:44px;min-height:38px;cursor:pointer;font-weight:700}
 .tbx-backups{margin-top:18px}.tbx-backups .tbx-note{opacity:.75;line-height:1.7}.tbx-addonrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid rgba(128,128,128,.35);border-radius:16px;padding:12px 14px;margin-top:10px}.tbx-addoninfo small{display:block;opacity:.7}.tbx-btn{min-height:48px;padding:0 18px;border-radius:12px;font:inherit;font-weight:800;cursor:pointer}</style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-black">
@@ -259,7 +239,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
           <i data-lucide="arrow-left" class="w-4 h-4 rtl:rotate-180"></i><span data-i18n="back_home">Back to Home</span>
         </button>
         <h2 id="collectionTitle" class="text-2xl sm:text-4xl font-black text-white tracking-tight">Top Rated</h2>
-        <p id="collectionSubtitle" class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="collection_sub">Click any cover to stream immediately</p>
+        <p id="collectionSub" class="text-xs sm:text-sm text-gray-400 mt-1" data-i18n="collection_sub">Click any cover to stream immediately</p>
       </div>
       <div class="flex items-center gap-1.5 bg-white/[0.04] p-1.5 rounded-2xl border border-white/10 backdrop-blur-xl self-start">
         <button onclick="filterCollectionMedia('all')" data-col-filter="all" class="col-filter-btn glass-tab active-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold" data-i18n="filter_all">All</button>
@@ -338,9 +318,8 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
 
       <div class="p-4 sm:p-6 bg-[#0a0c10]/95">
 <div class="flex items-center gap-3 flex-wrap"><h3 class="text-lg font-black text-white">▶ مصادر TorBox (اختياري لمن عنده TorBox)</h3><span class="addon-note" id="tbNote">اختر جودة ومصدرًا من إضافاتك</span></div>
-<video id="tbVideo" controls playsinline preload="metadata" hidden style="width:100%;border-radius:18px;background:#000;max-height:60vh;margin-top:14px"></video>
 <div class="addon-chips" id="tbChips"></div><div id="tbStreams"></div>
-<div class="addon-chips" id="tbActions" hidden><button type="button" id="tbQuantum" class="pri">فتح في QuantumMPV</button><button type="button" id="tbVlc">فتح في VLC</button><button type="button" id="tbBackServers">رجوع للسيرفرات</button><button type="button" id="tbCopy">نسخ الرابط</button></div>
+<div class="addon-chips" id="tbActions" hidden><button type="button" id="tbQuantum" class="pri">فتح في QuantumMPV</button><button type="button" id="tbVlc">فتح في VLC</button><button type="button" id="tbCopy">نسخ الرابط</button></div>
 </div>
 <div id="tvControlsPanel" class="hidden mt-6 p-5 sm:p-6 rounded-3xl bg-surface/90 backdrop-blur-xl border border-white/10">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
@@ -1465,8 +1444,8 @@ function observeReveals() {
 <p id="aDesc" class="addon-note"></p><select id="episodes" aria-label="اختر الحلقة" hidden class="addon-input"></select>
 <div class="addon-chips" id="qualityChips"></div><div id="streams"></div></dialog>
 <dialog id="player" class="addon-dialog"><div class="addon-dh"><h2 id="pTitle" dir="auto"></h2><button type="button" data-close aria-label="إغلاق" class="addon-btn">✕</button></div>
-<video id="video" controls playsinline preload="metadata" style="width:100%;border-radius:18px;background:#000;max-height:60vh"></video><p id="pMsg" class="addon-note"></p>
-<div class="addon-chips"><button type="button" id="quantum" class="pri">فتح في QuantumMPV</button><button type="button" id="copyUrl">نسخ الرابط</button></div></dialog>
+<p id="pMsg" class="addon-note">اختر مشغّلًا خارجيًا أو انسخ الرابط:</p>
+<div class="addon-chips"><button type="button" id="quantum" class="pri">فتح في QuantumMPV</button><button type="button" id="vlc">فتح في VLC</button><button type="button" id="copyUrl">نسخ الرابط</button></div></dialog>
 <div id="addonToast" role="status" hidden></div>
 <script>
 
@@ -1479,7 +1458,6 @@ let addons=null,curMeta=null,allStreams=[],quality="all",curUrl="",curTitle="",t
 function toast(m){const t=$("addonToast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4200)}
 function el(tag,props={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="className")n.className=v;else if(k.startsWith("on"))n[k]=v;else if(k in n)n[k]=v;else n.setAttribute(k,v)}for(const k of kids)if(k!=null)n.append(k);return n}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-$("player").addEventListener("close",()=>{const v=$("video");v.pause();v.removeAttribute("src");v.load()});
 const addonBase=u=>u.replace(/\/manifest\.json.*$/,"");
 const resNames=m=>(m.resources||[]).map(r=>typeof r==="string"?r:r.name);
 async function fetchJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
@@ -1926,8 +1904,7 @@ async function rememberedKey(){
 async function playStream(st){
  const title=curMeta?.meta?.name||"";
  if(st.url){$("itemBox").close();curUrl=st.url;curTitle=title;
-  $("pTitle").textContent=title;$("pMsg").textContent="";
-  const v=$("video");v.src=st.url;$("player").showModal();v.play().catch(()=>{});return}
+  $("pTitle").textContent=title;$("player").showModal();return}
  if(st.infoHash){
   const key=await rememberedKey();
   if(!key){toast("سجّل دخولك من أيقونة الحساب وفعّل تذكرني عشان أضيف التورنت إلى TorBox");return}
@@ -1943,6 +1920,11 @@ $("quantum").onclick=()=>{
  if(!curUrl)return;
  if(/Android/i.test(navigator.userAgent))
   location.href="intent:"+curUrl.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.quantummpv.app;type=video/*;S.title="+encodeURIComponent(curTitle)+";end";
+ else open(curUrl,"_blank","noopener")};
+$("vlc").onclick=()=>{
+ if(!curUrl)return;
+ if(/Android/i.test(navigator.userAgent))
+  location.href="intent:"+curUrl.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=org.videolan.vlc;type=video/*;S.title="+encodeURIComponent(curTitle)+";end";
  else open(curUrl,"_blank","noopener")};
 $("copyUrl").onclick=async()=>{try{await navigator.clipboard.writeText(curUrl);toast("تم نسخ الرابط")}catch{toast("تعذّر النسخ")}};
 $("addonInstall").onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
@@ -1960,13 +1942,13 @@ $("updateAddons").onclick=async e=>{e.currentTarget.disabled=true;await updateAd
 let tbAll=[],tbQuality="all",tbUrl="";
 async function loadTorboxSources(){
  const note=$("tbNote"),box=$("tbStreams"),chips=$("tbChips");if(!box)return;
- box.replaceChildren();chips.replaceChildren();$("tbVideo").hidden=true;$("tbActions").hidden=true;
+ box.replaceChildren();chips.replaceChildren();$("tbActions").hidden=true;
  note.textContent="جارٍ جلب مصادر TorBox من إضافاتك…";
  try{
   const {id,type,season,episode}=state.player;
   const ext=await tmdb(`/${type}/${id}/external_ids`);
   const imdb=ext.imdb_id;if(!imdb)throw new Error("لا يوجد IMDb ID لهذا العنوان");
-  const streamId=type==="tv"?`${imdb}:${season}:${episode}`:imdb;window._tbSub={type:type==="tv"?"series":"movie",id:streamId};
+  const streamId=type==="tv"?`${imdb}:${season}:${episode}`:imdb;
   const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("stream")&&(!a.manifest.types||a.manifest.types.includes(type==="tv"?"series":"movie")));
   if(!providers.length){note.textContent="لا توجد إضافة مصادر مثبتة. افتح «إضافاتي» وثبّت Torrentio أو TPB.";return}
   const res=await Promise.allSettled(providers.map(a=>
@@ -1991,8 +1973,8 @@ function renderTb(){
    onclick:()=>playTb(addon,st)}))});
 }
 async function playTb(addon,st){
- if(st.url){tbUrl=st.url;const v=$("tbVideo");v.src=st.url;v.hidden=false;$("tbActions").hidden=false;
-  v.play().catch(()=>{});$("tbNote").textContent="يشتغل هنا، أو افتحه في QuantumMPV";return}
+ if(st.url){tbUrl=st.url;$("tbActions").hidden=false;
+  $("tbNote").textContent="اختر مشغّلًا خارجيًا: QuantumMPV أو VLC، أو انسخ الرابط";return}
  if(st.infoHash){const key=await rememberedKey();
   if(!key){toast("سجّل دخول حساب TorBox من صفحة حسابي وفعّل تذكرني أولًا");return}
   toast("جارٍ الإضافة إلى TorBox…");
@@ -2003,304 +1985,13 @@ $("tbCopy").onclick=async()=>{await navigator.clipboard.writeText(tbUrl);toast("
 const _origUpd=updatePlayerIframe;updatePlayerIframe=()=>{_origUpd();loadTorboxSources()};
 const _syncNote=$("syncNote");if(_syncNote&&$("syncNotePage")&&_syncNote.textContent)renderSyncInto($("syncNotePage"),_syncNote.textContent);
 
-/* Play TorBox source in the top player, stop on close */
-function tbPlayTop(url){
- const iframe=$("playerIframe"),wrap=iframe.parentElement,v=$("tbVideo");
- wrap.style.display="none";
- if(v.parentElement!==wrap.parentElement)wrap.parentElement.insertBefore(v,wrap.nextSibling);
- v.style.cssText="width:100%;aspect-ratio:16/9;background:#000;display:block";
- v.src=url;v.hidden=false;$("tbActions").hidden=false;v.play().catch(()=>{});
- const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display="none";
-}
-function tbStop(restore=true){
- const v=$("tbVideo");if(v){v.pause();v.removeAttribute("src");v.load();v.hidden=true}
- $("tbActions").hidden=true;
- if(restore){const iframe=$("playerIframe");if(iframe)iframe.parentElement.style.display="";
-  const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display=""}
-}
-const _playTb=playTb;
-playTb=async(addon,st)=>{if(st.url){tbUrl=st.url;tbPlayTop(st.url);
- $("tbNote").textContent="يشتغل فوق بدل السيرفرات، أو افتحه في مشغّل خارجي";return}
- return _playTb(addon,st)};
 $("tbVlc").onclick=()=>{if(tbUrl)location.href="intent:"+tbUrl.replace(/^https?:/,"")+"#Intent;scheme=https;package=org.videolan.vlc;type=video/*;end"};
-$("tbBackServers").onclick=()=>{tbStop(true);updatePlayerIframe()};
-const _closePlayer=closePlayer;
-closePlayer=()=>{tbStop(true);_closePlayer()};
-const _switchView=switchView;
-switchView=name=>{if(name!=="player")tbStop(true);_switchView(name)};
-
-/* In-site web player (Plyr) + subtitle addons */
-let tbPlyr=null,tbHls=null;
-async function loadTbSubtitles(v){
- const info=window._tbSub;if(!info)return;
- const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("subtitles"));
- for(const a of providers){
-  try{const j=await fetchJSON(`${addonBase(a.url)}/subtitles/${info.type}/${encodeURIComponent(info.id)}.json`);
-   for(const sub of (j.subtitles||[]).slice(0,20)){
-    if(!sub.url)continue;
-    let src=sub.url;
-    if(/\.srt(\?|$)/i.test(src)){try{const t=await (await fetch(src)).text();
-      const vtt="WEBVTT\n\n"+t.replace(/\r+/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
-      src=URL.createObjectURL(new Blob([vtt],{type:"text/vtt"}))}catch{continue}}
-    const tr=document.createElement("track");tr.kind="captions";
-    tr.label=(sub.lang||"sub")+" · "+a.manifest.name;tr.srclang=(sub.lang||"und").slice(0,2);tr.src=src;
-    v.append(tr)}}catch{}}
-}
-const _tbPlayTop=tbPlayTop;
-tbPlayTop=url=>{
- _tbPlayTop(url);const v=$("tbVideo");
- v.querySelectorAll("track").forEach(t=>t.remove());
- if(tbHls){tbHls.destroy();tbHls=null}
- if(/\.m3u8(\?|$)/i.test(url)&&window.Hls&&Hls.isSupported()){
-  tbHls=new Hls();tbHls.loadSource(url);tbHls.attachMedia(v)}
- loadTbSubtitles(v).then(()=>{if(tbPlyr)tbPlyr.destroy();
-  if(window.Plyr)tbPlyr=new Plyr(v,{captions:{active:true,update:true},controls:["play-large","play","progress","current-time","duration","mute","volume","captions","settings","fullscreen"]})});
-};
-const _tbStop=tbStop;
-tbStop=(restore=true)=>{if(tbHls){tbHls.destroy();tbHls=null}
- if(tbPlyr){tbPlyr.destroy();tbPlyr=null}_tbStop(restore)};
 
 /* Unified search: addon results inside collection search page */
 (()=>{const r=$("results"),c=document.getElementById("collectionView");
  if(r&&c){r.className="mt-10";c.append(r)}})();
 
-/* ===== Custom player from scratch ===== */
-let tbDelay=0;
-function tbEnsureWrap(){
- const v=$("tbVideo");let w=$("tbWrap");
- if(!w){w=el("div",{id:"tbWrap"});
-  w.innerHTML=`<button id="tbBig" aria-label="تشغيل">▶</button>
-  <div id="tbBar"><input id="tbSeek" type="range" min="0" max="1000" value="0" aria-label="التقدم">
-  <div class="tbRow"><button id="tbPlay">▶</button><span id="tbTime">0:00 / 0:00</span>
-  <span style="flex:1"></span>
-  <button id="tbSubSettingsBtn" title="الترجمة وإعداداتها">💬</button>
-  <button id="tbFull">⛶</button></div></div>
-  <div hidden><select id="tbSpeed"><option value="1" selected>1x</option></select>
-  <select id="tbSubs"><option value="-1">بدون ترجمة</option></select>
-  <button id="tbBack10"></button><button id="tbFwd10"></button>
-  <button id="tbSubFileBtn"></button><input id="tbSubFile" type="file" accept=".srt,.vtt">
-  <button id="tbDelayM"></button><span id="tbDelayVal"></span><button id="tbDelayP"></button>
-  <button id="tbCueSize"></button></div>`;
-  const iframe=$("playerIframe");iframe.parentElement.parentElement.insertBefore(w,iframe.parentElement.nextSibling);
-  w.append(v);v.removeAttribute("controls");v.style.cssText="";
-  const fmt=t=>{if(!isFinite(t))return"0:00";t=Math.floor(t);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
-  const sync=()=>{$("tbPlay").textContent=v.paused?"▶":"⏸";$("tbBig").style.display=v.paused?"grid":"none";
-   $("tbTime").textContent=fmt(v.currentTime)+" / "+fmt(v.duration);
-   if(v.duration)$("tbSeek").value=Math.round(v.currentTime/v.duration*1000)};
-  v.addEventListener("timeupdate",sync);v.addEventListener("play",sync);v.addEventListener("pause",sync);
-  
-  
-  v.onclick=()=>v.paused?v.play():v.pause();
-  $("tbSeek").oninput=e=>{if(v.duration)v.currentTime=e.target.value/1000*v.duration};
-  $("tbBack10").onclick=()=>v.currentTime-=10;$("tbFwd10").onclick=()=>v.currentTime+=10;
-  $("tbSpeed").onchange=e=>v.playbackRate=+e.target.value;
-    $("tbSubs").onchange=e=>{[...v.textTracks].forEach((t,i)=>t.mode=i==e.target.value?"hidden":"disabled")};
-  $("tbSubFileBtn").onclick=()=>$("tbSubFile").click();
-  $("tbSubFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;
-   let t=await f.text();
-   if(/\.srt$/i.test(f.name))t="WEBVTT\n\n"+t.replace(/\r+/g,"").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,"$1.$2");
-   const tr=document.createElement("track");tr.kind="captions";tr.label=f.name;tr.srclang="ar";
-   tr.src=URL.createObjectURL(new Blob([t],{type:"text/vtt"}));v.append(tr);
-   setTimeout(tbRefreshSubs,300);toast("أُضيفت الترجمة: "+f.name)};
-  const shift=d=>{tbDelay=Math.round((tbDelay+d)*10)/10;$("tbDelayVal").textContent=tbDelay+"s";
-   [...v.textTracks].forEach(t=>{if(t.cues)[...t.cues].forEach(c=>{c.startTime+=d;c.endTime+=d})})};
-  $("tbDelayM").onclick=()=>shift(-0.5);$("tbDelayP").onclick=()=>shift(0.5);
-  let cue=22;$("tbCueSize").onclick=()=>{cue=cue>=34?16:cue+6;v.style.setProperty("--cueSize",cue+"px")};
- }
- return w;
-}
-function tbRefreshSubs(){
- const v=$("tbVideo"),sel=$("tbSubs");if(!sel)return;
- const cur=sel.value;sel.replaceChildren(el("option",{value:"-1",textContent:"بدون ترجمة"}));
- [...v.querySelectorAll("track")].forEach((t,i)=>sel.append(el("option",{value:String(i),textContent:t.label||("ترجمة "+(i+1))})));
- if(sel.options.length>1){sel.value=String(sel.options.length-1);
-  [...v.textTracks].forEach((t,i)=>t.mode=i==sel.value?"hidden":"disabled")}
-}
-const _tbPlayTop2=tbPlayTop;
-tbPlayTop=url=>{
- const iframe=$("playerIframe");iframe.parentElement.style.display="none";
- const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display="none";
- const w=tbEnsureWrap();w.hidden=false;const v=$("tbVideo");
- v.querySelectorAll("track").forEach(t=>t.remove());tbDelay=0;
- if(tbHls){tbHls.destroy();tbHls=null}
- v.src=url;v.hidden=false;$("tbActions").hidden=false;
- if(/\.m3u8(\?|$)/i.test(url)&&window.Hls&&Hls.isSupported()){tbHls=new Hls();tbHls.loadSource(url);tbHls.attachMedia(v)}
- v.play().catch(()=>{});
- loadTbSubtitles(v).then(tbRefreshSubs);
-};
-const _tbStop2=tbStop;
-tbStop=(restore=true)=>{const w=$("tbWrap");if(w)w.hidden=true;_tbStop2(restore)};
-/* Addon movies (e.g. BLACKED) play in same custom player */
-const _playStream=playStream;
-playStream=async st=>{
- if(st.url){$("itemBox").close();curUrl=st.url;tbUrl=st.url;
-  switchView("player");window.scrollTo({top:0,behavior:"smooth"});
-  const t=curMeta?.meta?.name||"";if(t)document.getElementById("detailTitle").textContent=t;
-  window._tbSub=curMeta?{type:curMeta.meta.type||"movie",id:curMeta.meta.id}:null;
-  tbPlayTop(st.url);return}
- return _playStream(st)};
-
-/* Subtitle settings: choice, position, delay, color, opacity, font, size */
-const tbSubCfg=Object.assign({pos:"bottom",offset:0,color:"#ffffff",bgOpacity:0.75,font:"Tahoma",size:22,delay:0},
- JSON.parse(localStorage.getItem("tb.subCfg")||"{}"));
-function tbSaveCfg(){localStorage.setItem("tb.subCfg",JSON.stringify(tbSubCfg));tbRenderCue()}
-function tbRenderCue(){
- const v=$("tbVideo"),cue=$("tbCue");if(!cue)return;
- const track=[...v.textTracks].find(t=>t.mode==="hidden"||t.mode==="showing");
- const active=track&&track.activeCues&&track.activeCues[0];
- cue.innerHTML=active?`<span>${active.text.replace(/<[^>]+>/g,"")}</span>`:"";
- const span=cue.querySelector("span");
- if(span){span.style.color=tbSubCfg.color;
-  span.style.background=`rgba(0,0,0,${tbSubCfg.bgOpacity})`;
-  cue.style.fontFamily=tbSubCfg.font;cue.style.fontSize=tbSubCfg.size+"px"}
- cue.style.top=tbSubCfg.pos==="top"?"6%":tbSubCfg.pos==="middle"?"46%":"auto";
- cue.style.bottom=tbSubCfg.pos==="bottom"?(8+tbSubCfg.offset)+"%":"auto";
- if(tbSubCfg.pos!=="bottom")cue.style.transform=`translateY(${tbSubCfg.offset}%)`;else cue.style.transform="";
-}
-const _tbEnsure=tbEnsureWrap;
-tbEnsureWrap=()=>{
- const w=_tbEnsure(),v=$("tbVideo");
- if(!$("tbCue")){
-  const cue=el("div",{id:"tbCue"});w.append(cue);
-  const panel=el("div",{id:"tbSubPanel",hidden:true});
-  panel.innerHTML=`
-  <label>إضافة ترجمة من جهازك <button id="tbCfgUpload">+ ملف ترجمة</button></label><label>الترجمة <select id="tbCfgTrack"></select></label><label>سرعة التشغيل <select id="tbCfgSpeed"><option value="0.5">0.5x</option><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
-  <label>الموقع <select id="tbCfgPos"><option value="bottom">تحت</option><option value="middle">الوسط</option><option value="top">فوق</option></select></label>
-  <label>رفع/تنزيل <input id="tbCfgOffset" type="range" min="-20" max="40" step="1"></label>
-  <label>التأخير <span><button id="tbCfgDelayM">-0.5</button> <b id="tbCfgDelayVal"></b> <button id="tbCfgDelayP">+0.5</button></span></label>
-  <label>لون النص <input id="tbCfgColor" type="color"></label>
-  <label>شفافية الخلفية <input id="tbCfgOpacity" type="range" min="0" max="1" step="0.05"></label>
-  <label>بدون خلفية <input id="tbCfgNoBg" type="checkbox" style="width:22px;height:22px"></label>
-  <label>الخط <select id="tbCfgFont"><option>Tahoma</option><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Courier New</option></select></label>
-  <label>الحجم <span><button id="tbCfgSizeM">-</button> <b id="tbCfgSizeVal"></b> <button id="tbCfgSizeP">+</button></span></label>`;
-  w.append(panel);
-  const btn=el("button",{id:"tbSubSettings",textContent:"إعدادات الترجمة"});
-  $("tbFull").before(btn);
-  btn.onclick=()=>{panel.hidden=!panel.hidden;tbSyncCfgPanel()};btn.hidden=true;
-  v.addEventListener("timeupdate",tbRenderCue);
-  setInterval(()=>{[...v.textTracks].forEach(t=>{if(!t._tbHook){t._tbHook=1;t.addEventListener("cuechange",tbRenderCue)}})},1000);
-  const $id=id=>document.getElementById(id);
-  $id("tbCfgPos").onchange=e=>{tbSubCfg.pos=e.target.value;tbSaveCfg()};
-  $id("tbCfgOffset").oninput=e=>{tbSubCfg.offset=+e.target.value;tbSaveCfg()};
-  $id("tbCfgColor").oninput=e=>{tbSubCfg.color=e.target.value;tbSaveCfg()};
-  $id("tbCfgOpacity").oninput=e=>{tbSubCfg.bgOpacity=+e.target.value;$id("tbCfgNoBg").checked=false;tbSaveCfg()};
-  $id("tbCfgNoBg").onchange=e=>{tbSubCfg.bgOpacity=e.target.checked?0:0.75;tbSaveCfg();tbSyncCfgPanel()};
-  $id("tbCfgFont").onchange=e=>{tbSubCfg.font=e.target.value;tbSaveCfg()};
-  $id("tbCfgSizeM").onclick=()=>{tbSubCfg.size=Math.max(12,tbSubCfg.size-2);tbSaveCfg();tbSyncCfgPanel()};
-  $id("tbCfgSizeP").onclick=()=>{tbSubCfg.size=Math.min(44,tbSubCfg.size+2);tbSaveCfg();tbSyncCfgPanel()};
-  const shift=d=>{tbSubCfg.delay=Math.round((tbSubCfg.delay+d)*10)/10;
-   [...v.textTracks].forEach(t=>{if(t.cues)[...t.cues].forEach(c=>{c.startTime+=d;c.endTime+=d})});
-   tbSaveCfg();tbSyncCfgPanel()};
-  $id("tbCfgDelayM").onclick=()=>shift(-0.5);$id("tbCfgDelayP").onclick=()=>shift(0.5);
-  $id("tbCfgUpload").onclick=()=>$("tbSubFile").click();$id("tbCfgSpeed").onchange=e=>{v.playbackRate=+e.target.value};$id("tbCfgTrack").onchange=e=>{const sel=$("tbSubs");sel.value=e.target.value;sel.dispatchEvent(new Event("change"));tbRenderCue()};
- }
- return w;
-};
-function tbSyncCfgPanel(){
- const $id=id=>document.getElementById(id);if(!$id("tbCfgPos"))return;
- $id("tbCfgPos").value=tbSubCfg.pos;$id("tbCfgOffset").value=tbSubCfg.offset;
- $id("tbCfgColor").value=tbSubCfg.color;$id("tbCfgOpacity").value=tbSubCfg.bgOpacity;
- $id("tbCfgNoBg").checked=tbSubCfg.bgOpacity===0;$id("tbCfgFont").value=tbSubCfg.font;
- $id("tbCfgSizeVal").textContent=tbSubCfg.size+"px";$id("tbCfgDelayVal").textContent=tbSubCfg.delay+"s";
- const sel=$("tbSubs"),cfg=$id("tbCfgTrack");
- cfg.replaceChildren(...[...sel.options].map(o=>el("option",{value:o.value,textContent:o.textContent})));
- cfg.value=sel.value;
-}
-const _tbRefresh=tbRefreshSubs;
-tbRefreshSubs=()=>{_tbRefresh();tbSyncCfgPanel();tbRenderCue()};
-
-/* Robust delegated player buttons */
-document.addEventListener("click",e=>{
- const id=e.target.closest("button")?.id;if(!id)return;
- const v=$("tbVideo"),panel=$("tbSubPanel");
- if(id==="tbSubSettingsBtn"&&panel){panel.hidden=!panel.hidden;try{tbSyncCfgPanel()}catch{}}
- if(id==="tbPlay"||id==="tbBig"){v.paused?v.play():v.pause()}
- if(id==="tbFull"){const w=$("tbWrap");
-  if(document.fullscreenElement)document.exitFullscreen();
-  else{(w.requestFullscreen?w.requestFullscreen():v.requestFullscreen())?.catch?.(()=>v.webkitEnterFullscreen?.());
-   screen.orientation?.lock?.("landscape").catch(()=>{})}}
-});
-
-/* ===== ArtPlayer (ready-made) ===== */
-let tbArt=null;
-async function tbAddonSubs(){
- const info=window._tbSub;if(!info)return[];
- const providers=(addons||[]).filter(a=>resNames(a.manifest).includes("subtitles"));
- const out=[];
- for(const a of providers){try{
-  const j=await fetchJSON(`${addonBase(a.url)}/subtitles/${info.type}/${encodeURIComponent(info.id)}.json`);
-  (j.subtitles||[]).slice(0,20).forEach(sub=>{if(sub.url)out.push({html:(sub.lang||"sub")+" · "+a.manifest.name,url:sub.url})});
- }catch{}}
- return out;
-}
-tbPlayTop=async url=>{
- const iframe=$("playerIframe");iframe.parentElement.style.display="none";
- const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display="none";
- let box=$("tbArtBox");
- if(!box){box=el("div",{id:"tbArtBox"});box.style.cssText="width:100%;aspect-ratio:16/9;background:#000";
-  iframe.parentElement.parentElement.insertBefore(box,iframe.parentElement.nextSibling)}
- box.hidden=false;$("tbActions").hidden=false;
- const w=$("tbWrap");if(w)w.hidden=true;
- if(tbArt){tbArt.destroy(false);tbArt=null}
- const subs=await tbAddonSubs();
- const cfg=tbSubCfg;
- tbArt=new Artplayer({
-  container:box,url,autoplay:true,playsInline:true,setting:true,playbackRate:true,
-  aspectRatio:true,fullscreen:true,fullscreenWeb:true,subtitleOffset:true,
-  miniProgressBar:true,autoOrientation:true,lock:true,fastForward:true,
-  theme:"#10b981",lang:"ar",
-  subtitle:{url:subs[0]?.url||"",type:"srt",encoding:"utf-8",escape:false,
-   style:{color:cfg.color,fontSize:cfg.size+"px",fontFamily:cfg.font,
-    backgroundColor:`rgba(0,0,0,${cfg.bgOpacity})`,
-    bottom:cfg.pos==="bottom"?(8+cfg.offset)+"%":cfg.pos==="middle"?"46%":"auto",
-    top:cfg.pos==="top"?"6%":"auto"}},
-  customType:{m3u8:(video,url2)=>{if(window.Hls&&Hls.isSupported()){
-    const h=new Hls();h.loadSource(url2);h.attachMedia(video)}else video.src=url2}},
-  settings:[
-   {html:"الترجمة",width:260,selector:[
-     {html:"بدون ترجمة",url:""},
-     ...subs.map((x,i)=>({html:x.html,url:x.url,default:i===0})),
-     {html:"+ إضافة ترجمة من جهازك",upload:true}],
-    onSelect(item){
-     if(item.upload){const inp=document.createElement("input");inp.type="file";inp.accept=".srt,.vtt,.ass";
-      inp.onchange=()=>{const f=inp.files[0];if(f)tbArt.subtitle.url=URL.createObjectURL(f)};inp.click();return item.html}
-     tbArt.subtitle.url=item.url||"";return item.html}},
-   {html:"موقع الترجمة",selector:[
-     {html:"تحت",value:"bottom",default:cfg.pos==="bottom"},
-     {html:"الوسط",value:"middle",default:cfg.pos==="middle"},
-     {html:"فوق",value:"top",default:cfg.pos==="top"}],
-    onSelect(item){cfg.pos=item.value;tbSaveCfg();
-     tbArt.subtitle.style({bottom:cfg.pos==="bottom"?"10%":cfg.pos==="middle"?"46%":"auto",
-      top:cfg.pos==="top"?"6%":"auto"});return item.html}},
-   {html:"حجم الترجمة",selector:[16,20,24,28,34,40].map(n=>({html:n+"px",value:n,default:cfg.size===n})),
-    onSelect(item){cfg.size=item.value;tbSaveCfg();tbArt.subtitle.style({fontSize:item.value+"px"});return item.html}},
-   {html:"لون الترجمة",selector:[
-     {html:"أبيض",value:"#ffffff",default:cfg.color==="#ffffff"},
-     {html:"أصفر",value:"#fde047"},{html:"زمردي",value:"#6ee7b7"},{html:"سماوي",value:"#7dd3fc"}],
-    onSelect(item){cfg.color=item.value;tbSaveCfg();tbArt.subtitle.style({color:item.value});return item.html}},
-   {html:"خلفية الترجمة",selector:[
-     {html:"بدون خلفية",value:0,default:cfg.bgOpacity===0},
-     {html:"شفافة",value:0.35},{html:"متوسطة",value:0.6},{html:"داكنة",value:0.85}],
-    onSelect(item){cfg.bgOpacity=item.value;tbSaveCfg();
-     tbArt.subtitle.style({backgroundColor:`rgba(0,0,0,${item.value})`});return item.html}},
-   {html:"خط الترجمة",selector:["Tahoma","Arial","Georgia","Verdana"].map(f=>({html:f,value:f,default:cfg.font===f})),
-    onSelect(item){cfg.font=item.value;tbSaveCfg();tbArt.subtitle.style({fontFamily:item.value});return item.html}},
-  ]});
-};
-const _tbStop3=tbStop;
-tbStop=(restore=true)=>{if(tbArt){tbArt.destroy(false);tbArt=null}
- const box=$("tbArtBox");if(box)box.hidden=true;_tbStop3(restore)};
-
-/* Player removed: sources open externally, servers stay normal */
-tbPlayTop=url=>{tbUrl=url;$("tbActions").hidden=false;
- $("tbNote").textContent="اختر مشغّلًا خارجيًا: QuantumMPV أو VLC، أو انسخ الرابط";
- const box=$("tbArtBox");if(box)box.hidden=true;
- const w=$("tbWrap");if(w)w.hidden=true;
- const iframe=$("playerIframe");if(iframe)iframe.parentElement.style.display="";
- const bar=$("serverButtonsRow")?.closest("div.flex.flex-wrap");if(bar)bar.style.display=""};
-
 </script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 
 </body>
 </html>
