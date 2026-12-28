@@ -374,7 +374,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
   </div>
 </div>
 
-<script src="links.js?v=20261228-raw4k"></script>
+<script src="links.js?v=20261228-batch2"></script>
 <script>
 /* ===================== CONFIG & STATE ===================== */
 const TMDB_API_KEY = "cd3b6423942bf33152a794b67db18bbb";
@@ -868,7 +868,7 @@ function tpdbOpen(id) {
       (fdUrl ? `<button data-tpbtn="play" onclick="tpPlayHere('${esc(x.id)}')" class="shrink-0 px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-black shadow-md shadow-emerald-500/25">▶ ${isAr() ? 'تشغيل هنا' : 'Play here'} · Fileditch</button>` : '')
       + (fs4k ? (Array.isArray(fs4k) ? fs4k : [fs4k]).map((v,i,arr) => `<a data-tpbtn="filester4k" href="${esc(tpFilesterUrl(v))}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Filester 4K${arr.length>1 ? ' ' + (isAr() ? 'جزء ' : 'Part ') + (i+1) : ''} ↗</a>`).join('') : '')
       + (gf4k ? `<a data-tpbtn="gofile4k" href="${esc(gf4k)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Gofile 4K ↗</a>` : '')
-      + (fsCode ? `<a data-tpbtn="filester" href="${esc(tpFilesterUrl(fsCode))}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester ↗</a>` : '')
+      + (fsCode ? (Array.isArray(fsCode)?fsCode:[fsCode]).map((v,i,arr)=>`<a data-tpbtn="filester" href="${esc(tpFilesterUrl(v))}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester${arr.length>1?' '+(i+1):''} ↗</a>`).join('') : '')
       + (gfCode ? `<a data-tpbtn="gofile" href="${esc(gfCode)}" target="_blank" rel="noopener noreferrer" class="${pill}">Gofile ↗</a>` : '')
       + (fdUrl ? `<a data-tpbtn="fileditch" href="${esc(fdUrl)}" target="_blank" rel="noopener noreferrer" class="${pill}">Fileditch ↗</a>` : '');
   }
