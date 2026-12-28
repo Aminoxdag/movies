@@ -374,7 +374,7 @@ dialog.addon-dialog{background:rgba(16,20,28,.92);box-shadow:0 30px 80px rgba(0,
   </div>
 </div>
 
-<script src="links.js?v=20261227-mail1"></script>
+<script src="links.js?v=20261228-mail2"></script>
 <script>
 /* ===================== CONFIG & STATE ===================== */
 const TMDB_API_KEY = "cd3b6423942bf33152a794b67db18bbb";
@@ -613,9 +613,9 @@ const tp = { studio:'all', query:'', page:1, more:false, items:[], token:0, link
   // Site IDs verified on the owner's test site; seeding avoids a /sites lookup per studio.
   ids:{ 'Vixen':3372, 'Blacked':200, 'Blacked Raw':202, 'Tushy':3417, 'Tushy Raw':247,
         'Deeper':3373, 'Slayed':6103, 'Milfy':20082, 'HussiePass':2370, 'See Him Fuck':3391 } };
-const tpHasLink = x => typeof FILEDITCH !== 'undefined' && !!(FILEDITCH[x.id] || (typeof FILESTER !== 'undefined' && FILESTER[x.id]));
+const tpHasLink = x => typeof FILEDITCH !== 'undefined' && !!(FILEDITCH[x.id] || (typeof FILESTER !== 'undefined' && FILESTER[x.id]) || (typeof GOFILE !== 'undefined' && GOFILE[x.id]));
 const tpFilesterUrl = v => /^https?:\/\//i.test(v || '') ? v : 'https://filester.me/d/' + v;
-const tpLinkIds = () => [...new Set([...Object.keys(typeof FILEDITCH !== 'undefined' ? FILEDITCH : {}), ...Object.keys(typeof FILESTER !== 'undefined' ? FILESTER : {})])];
+const tpLinkIds = () => [...new Set([...Object.keys(typeof FILEDITCH !== 'undefined' ? FILEDITCH : {}), ...Object.keys(typeof FILESTER !== 'undefined' ? FILESTER : {}), ...Object.keys(typeof GOFILE !== 'undefined' ? GOFILE : {})])];
 const tpNorm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g,'');
 const tpUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const tpImg = x => tpUrl(x.background?.large || x.background?.full || x.poster || x.image || x.posters?.large);
@@ -752,10 +752,11 @@ function tpCard(x, grid = false) {
   const size = grid ? 'w-full' : 'shrink-0 w-36 sm:w-44 md:w-48';
   const hasPlay = typeof FILEDITCH !== 'undefined' && FILEDITCH[x.id];
   const has4K = typeof FILESTER4K !== 'undefined' && FILESTER4K[x.id];
+  const go4k = (typeof GOFILE4K !== 'undefined' && GOFILE4K[x.id]) || '';
   return `<div onclick="tpdbOpen('${esc(x.id)}')" title="${esc(x.title)}"
       class="clean-poster-card relative ${size} rounded-2xl overflow-hidden bg-surface border border-white/10 cursor-pointer">
       <img src="${esc(tpPoster(x))}" alt="${esc(x.title)}" loading="lazy" draggable="false" referrerpolicy="no-referrer" class="w-full aspect-[2/3] object-cover block"
-           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold"> ' + (isAr() ? '▶ تشغيل هنا' : '▶ Play here') + '</span>' : ''}${has4K ? (Array.isArray(FILESTER4K[x.id]) ? FILESTER4K[x.id] : [FILESTER4K[x.id]]).map((v,i,arr) => '<a href="' + esc(tpFilesterUrl(v)) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Filester 4K' + (arr.length>1?' '+(i+1):'') + '" class="absolute start-2 px-3.5 py-2 rounded-xl bg-amber-400 text-black text-sm font-extrabold shadow-lg shadow-black/50 border-2 border-black/30 active:scale-95" style="top:' + (8+i*44) + 'px">4K' + (arr.length>1?' '+(i+1):'') + ' ↗</a>').join('') : ''}</div>`;
+           onerror="this.onerror=null;this.src='${NO_POSTER}'" />${hasPlay ? '<span class="absolute bottom-2 start-2 px-2 py-0.5 rounded-lg bg-emerald-500 text-black text-[11px] font-extrabold"> ' + (isAr() ? '▶ تشغيل هنا' : '▶ Play here') + '</span>' : ''}${has4K ? (Array.isArray(FILESTER4K[x.id]) ? FILESTER4K[x.id] : [FILESTER4K[x.id]]).map((v,i,arr) => '<a href="' + esc(tpFilesterUrl(v)) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Filester 4K' + (arr.length>1?' '+(i+1):'') + '" class="absolute start-2 px-3.5 py-2 rounded-xl bg-amber-400 text-black text-sm font-extrabold shadow-lg shadow-black/50 border-2 border-black/30 active:scale-95" style="top:' + (8+i*44) + 'px">4K' + (arr.length>1?' '+(i+1):'') + ' ↗</a>').join('')  : ''}${go4k ? '<a href="' + esc(go4k) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Gofile 4K" class="absolute start-2 px-3.5 py-2 rounded-xl bg-amber-400 text-black text-sm font-extrabold shadow-lg shadow-black/50 border-2 border-black/30 active:scale-95" style="top:8px">4K ↗</a>' : ''}</div>`;
 }
 
 let tpRowsToken = 0;
@@ -854,7 +855,9 @@ function tpdbOpen(id) {
   const fdUrl = (typeof FILEDITCH !== 'undefined' && FILEDITCH[x.id]) || '';
   const fsCode = (typeof FILESTER !== 'undefined' && FILESTER[x.id]) || '';
   const fs4k = (typeof FILESTER4K !== 'undefined' && FILESTER4K[x.id]) || '';
-  if (fdUrl || fsCode || fs4k) {
+  const gfCode = (typeof GOFILE !== 'undefined' && GOFILE[x.id]) || '';
+  const gf4k = (typeof GOFILE4K !== 'undefined' && GOFILE4K[x.id]) || '';
+  if (fdUrl || fsCode || fs4k || gfCode || gf4k) {
     const bar = document.getElementById('serverButtonsRow');
     bar.parentElement.parentElement.classList.remove('hidden');
     bar.parentElement.querySelectorAll('span').forEach(el => el.classList.add('hidden'));
@@ -864,7 +867,9 @@ function tpdbOpen(id) {
     bar.innerHTML =
       (fdUrl ? `<button data-tpbtn="play" onclick="tpPlayHere('${esc(x.id)}')" class="shrink-0 px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-black shadow-md shadow-emerald-500/25">▶ ${isAr() ? 'تشغيل هنا' : 'Play here'} · Fileditch</button>` : '')
       + (fs4k ? (Array.isArray(fs4k) ? fs4k : [fs4k]).map((v,i,arr) => `<a data-tpbtn="filester4k" href="${esc(tpFilesterUrl(v))}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Filester 4K${arr.length>1 ? ' ' + (isAr() ? 'جزء ' : 'Part ') + (i+1) : ''} ↗</a>`).join('') : '')
+      + (gf4k ? `<a data-tpbtn="gofile4k" href="${esc(gf4k)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs transition-all font-extrabold bg-amber-400 text-black shadow-md shadow-amber-400/25">Gofile 4K ↗</a>` : '')
       + (fsCode ? `<a data-tpbtn="filester" href="${esc(tpFilesterUrl(fsCode))}" target="_blank" rel="noopener noreferrer" class="${pill}">Filester ↗</a>` : '')
+      + (gfCode ? `<a data-tpbtn="gofile" href="${esc(gfCode)}" target="_blank" rel="noopener noreferrer" class="${pill}">Gofile ↗</a>` : '')
       + (fdUrl ? `<a data-tpbtn="fileditch" href="${esc(fdUrl)}" target="_blank" rel="noopener noreferrer" class="${pill}">Fileditch ↗</a>` : '');
   }
   const trailer = tpUrl(x.trailer), link = tpUrl(x.url);
